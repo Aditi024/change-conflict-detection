@@ -204,14 +204,6 @@ export function acceptClusterIncident() {
     emitIncident();
 }
 
-/** Queue cases with the Parent Incident field filled in once the cluster's incident is proposed. */
-export function withParentIncident(cases, incident = getClusterIncident()) {
-    return cases.map((c) => ({
-        ...c,
-        parentIncident: incident.proposed && c.clusterId === CLUSTER.id ? incident.number : '',
-    }));
-}
-
 export const CS_AGENT = 'Lena Hoffmann';
 
 /** Olivia's case: the child case Lena works and the case Olivia sees in the Halden portal. */

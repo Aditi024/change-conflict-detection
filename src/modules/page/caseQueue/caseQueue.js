@@ -5,14 +5,12 @@ import {
     QUEUE_CASES,
     getClusterIncident,
     subscribeClusterIncident,
-    withParentIncident,
 } from 'data/cluster';
 
 const COLUMNS = [
     { label: 'Case Number', fieldName: 'number', initialWidth: 120 },
     { label: 'Subject', fieldName: 'subject', initialWidth: 300, wrapText: true },
     { label: 'Status', fieldName: 'status', initialWidth: 100 },
-    { label: 'Parent Incident', fieldName: 'parentIncident', initialWidth: 140 },
     { label: 'Contact Name', fieldName: 'contact', initialWidth: 150 },
     { label: 'Country', fieldName: 'country', initialWidth: 110 },
     { label: 'Channel', fieldName: 'channel', initialWidth: 90 },
@@ -40,7 +38,7 @@ export default class CaseQueue extends LightningElement {
     _unsub;
 
     connectedCallback() {
-        // Proposing the incident makes the cluster cases its children, so the Parent Incident column fills in.
+        // Proposing the incident makes the cluster cases its children; the filtered view says so.
         this._unsub = subscribeClusterIncident((incident) => {
             this.incident = incident;
         });
@@ -51,8 +49,7 @@ export default class CaseQueue extends LightningElement {
     }
 
     get cases() {
-        const cases = withParentIncident(QUEUE_CASES, this.incident);
-        return this.clusterOnly ? cases.filter((c) => c.clusterId === CLUSTER.id) : cases;
+        return this.clusterOnly ? QUEUE_CASES.filter((c) => c.clusterId === CLUSTER.id) : QUEUE_CASES;
     }
 
     get pagedCases() {
