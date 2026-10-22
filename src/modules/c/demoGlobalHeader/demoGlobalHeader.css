@@ -1,0 +1,132 @@
+@import "../demoShared/demoShared.css";
+
+.header {
+  display: flex;
+  align-items: center;
+  height: var(--slds-g-sizing-header);
+  background: var(--slds-g-color-surface-1);
+  padding: 0 var(--slds-g-spacing-4);
+  position: relative;
+  font-family: var(--slds-g-font-family-base);
+}
+
+.header__logo {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 200px;
+}
+
+.header__search-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-2);
+}
+
+.header__search {
+  display: flex;
+  align-items: center;
+  width: 340px;
+  height: 32px;
+  padding: 0 var(--slds-g-spacing-3);
+  gap: var(--slds-g-spacing-2);
+  background: var(--slds-g-color-surface-1);
+  border: 1px solid var(--slds-g-color-border-1);
+  border-radius: var(--slds-g-radius-border-circle);
+  box-shadow: var(--slds-g-shadow-1);
+}
+
+.header__bolt {
+  flex: 0 0 auto;
+}
+
+.header__search-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: var(--slds-g-font-scale-base);
+  color: var(--slds-g-color-on-surface-1);
+  background: transparent;
+  font-family: inherit;
+}
+
+.header__ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--slds-g-spacing-3);
+  border: 1px solid var(--slds-g-color-border-1);
+  border-radius: var(--slds-g-radius-border-circle);
+  background: var(--slds-g-color-surface-1);
+  color: var(--slds-g-color-accent-2);
+  font-size: var(--slds-g-font-scale-base);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--slds-g-shadow-1);
+  font-family: inherit;
+}
+.header__ask:hover {
+  background: linear-gradient(90deg, #f3eeff 0%, #e3f0ff 48%, #eae6f8 100%);
+  border-color: #d9d2f0;
+}
+
+.header__utility {
+  display: flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-4);
+  margin-left: auto;
+}
+
+.header__icon {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--slds-g-color-neutral-base-50);
+}
+
+/* Uniform utility-icon sizing (matches the Agentforce icon) */
+.header__icon > svg:not(.header__caret) {
+  width: 20px;
+  height: 20px;
+}
+
+.header__icon--agent {
+  color: var(--slds-g-color-on-surface-1);
+}
+
+.header__split {
+  display: inline-flex;
+  align-items: stretch;
+  height: 24px;
+  border: 1px solid var(--slds-g-color-border-1);
+  border-radius: 100px;
+  overflow: hidden;
+  background: var(--slds-g-color-surface-1);
+}
+.header__split-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  cursor: pointer;
+}
+.header__split-seg--caret {
+  border-left: 1px solid var(--slds-g-color-border-1);
+}
+
+.header__caret {
+  margin-left: 2px;
+}
+
+.header__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7fb2ff, #2e5aac);
+  border: 1px solid var(--slds-g-color-border-1);
+}

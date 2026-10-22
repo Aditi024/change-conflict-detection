@@ -1,0 +1,21 @@
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.c-ask-workspace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--slds-g-color-surface-1, #ffffff);
+}
+
+.c-ask-workspace c-demo-ask-home,
+.c-ask-workspace c-demo-ask-conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+}

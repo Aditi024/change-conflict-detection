@@ -1,0 +1,93 @@
+<template lwc:render-mode="light">
+    <lightning-layout class="slds-global-header lightning-layout_custom" horizontal-align="spread" vertical-align="center">
+        <lightning-layout-item class="slds-global-header__item">
+            <lightning-icon icon-name="utility:salesforce1" alternative-text="Salesforce" size="large"></lightning-icon>
+            <span class="slds-assistive-text">Salesforce</span>
+        </lightning-layout-item>
+        <lightning-layout-item class="slds-global-header__item slds-global-header__item_search" flexibility="auto">
+            <div class="c-header-search">
+                <lightning-input
+                    type="search"
+                    label="Search"
+                    placeholder={searchPlaceholder}
+                    variant="label-hidden"
+                    class="c-header-search__field">
+                </lightning-input>
+                <button
+                    lwc:if={showAsk}
+                    class="header__ask"
+                    type="button"
+                    title="Open Coworker"
+                    onclick={handleAsk}>
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="askSparkleGrad" x1="0" y1="16" x2="16" y2="0" gradientUnits="userSpaceOnUse">
+                                <stop offset="0" stop-color="#0176d3"></stop>
+                                <stop offset="1" stop-color="#9050e9"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#askSparkleGrad)" d="M6 2.4Q6 8.4 12 8.4Q6 8.4 6 14.4Q6 8.4 0 8.4Q6 8.4 6 2.4Z"></path>
+                        <path fill="url(#askSparkleGrad)" d="M12.6 0.8Q12.6 3.8 15.6 3.8Q12.6 3.8 12.6 6.8Q12.6 3.8 9.6 3.8Q12.6 3.8 12.6 0.8Z"></path>
+                        <path fill="url(#askSparkleGrad)" d="M12.2 8.4Q12.2 10.2 14 10.2Q12.2 10.2 12.2 12Q12.2 10.2 10.4 10.2Q12.2 10.2 12.2 8.4Z"></path>
+                    </svg>
+                    <span>Ask</span>
+                </button>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item class="slds-global-header__item">
+            <lightning-layout vertical-align="center">
+                <lightning-layout-item>
+                    <lightning-button-icon icon-name="utility:agent_astro" aria-haspopup="true" title="Agentforce"
+                        variant="bare" size="large" onclick={handleAgentforceClick} class="lightning-button-icon_custom slds-m-right_small">
+                    </lightning-button-icon>
+                </lightning-layout-item>
+                <lightning-layout-item class="slds-m-right_xx-small">
+                    <lightning-button-group>
+                        <lightning-button-icon-stateful icon-name="utility:favorite" alternative-text="Toggle Favorites"
+                            size="small" class="lightning-button-icon-stateful_custom">
+                        </lightning-button-icon-stateful>
+                        <lightning-button-menu alternative-text="View Favorites" icon-size="small" class="lightning-button-menu_custom">
+                            <lightning-menu-item label="Menu Item One" value="item1"></lightning-menu-item>
+                        </lightning-button-menu>
+                    </lightning-button-group>
+                </lightning-layout-item>
+                <lightning-layout-item class="slds-m-right_xx-small">
+                    <lightning-button-menu icon-name="utility:new" title="Global Actions" icon-size="large" variant="container" class="lightning-button-menu_custom"
+                        nubbin="true">
+                        <lightning-menu-item label="Menu Item One" value="item1"></lightning-menu-item>
+                    </lightning-button-menu>
+                </lightning-layout-item>
+                <lightning-layout-item>
+                    <lightning-button-icon icon-name="utility:trailhead_alt" aria-haspopup="true"
+                        title="Guidance Center" variant="bare" size="large" onclick={handleTrailheadClick} class="lightning-button-icon_custom">
+                    </lightning-button-icon>
+                </lightning-layout-item>
+                <lightning-layout-item>
+                    <lightning-button-menu icon-name="utility:help" title="Salesforce Help" icon-size="large" variant="container" class="lightning-button-menu_custom"
+                        nubbin="true">
+                        <lightning-menu-item label="Menu Item One" value="item1"></lightning-menu-item>
+                    </lightning-button-menu>
+                </lightning-layout-item>
+                <lightning-layout-item>
+                    <lightning-button-icon icon-name="utility:settings" aria-haspopup="true" title="Setup"
+                        variant="bare" size="large" onclick={handleSettingsClick} class="lightning-button-icon_custom slds-m-right_small">
+                    </lightning-button-icon>
+                </lightning-layout-item>
+                <lightning-layout-item class="slds-m-right_xx-small">
+                    <lightning-button-icon icon-name="utility:notification" aria-haspopup="true" title="Notifications"
+                        variant="bare" size="large" onclick={handleNotificationClick} class="lightning-button-icon_custom">
+                    </lightning-button-icon>
+                </lightning-layout-item>
+                <lightning-layout-item class="slds-p-left_small">
+                    <shell-profile-menu
+                        color-mode={colorMode}
+                        slds-version={sldsVersion}
+                        vertical-nav={verticalNav}
+                        persona-name={personaName}
+                        persona-initials={personaInitials}>
+                    </shell-profile-menu>
+                </lightning-layout-item>
+            </lightning-layout>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

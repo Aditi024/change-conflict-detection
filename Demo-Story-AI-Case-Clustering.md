@@ -23,7 +23,7 @@
 
 ## Story spine
 
-> **Once upon a time** Maya ran customer service for a company whose customers depend on its checkout flow.
+> **Once upon a time** Maya ran customer service for Halden Home, a company whose customers depend on its checkout flow.
 > **Every day** she scanned the case queue by hand, looking for patterns between SLA fires.
 > **Until one day** customers in EMEA started reporting "checkout timeout." Monitoring showed nothing wrong.
 > **Because of that** case after case landed, each one looking like a one-off to the agent who opened it.

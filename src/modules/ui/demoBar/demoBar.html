@@ -1,0 +1,31 @@
+<template lwc:render-mode="light">
+    <div class="c-demo-bar">
+        <p class="c-demo-bar__kicker">Presenter</p>
+        <template for:each={storyGroups} for:item="group">
+            <nav key={group.id} class="c-demo-bar__group" aria-label={group.label}>
+                <span lwc:if={group.showRule} class="c-demo-bar__rule" aria-hidden="true"></span>
+                <button
+                    class={group.tabClass}
+                    type="button"
+                    data-id={group.id}
+                    aria-pressed={group.pressed}
+                    onclick={handleScenarioClick}>
+                    {group.label}
+                </button>
+                <template for:each={group.personas} for:item="persona">
+                    <button
+                        key={persona.id}
+                        class={persona.className}
+                        type="button"
+                        title={persona.title}
+                        data-id={persona.id}
+                        aria-pressed={persona.pressed}
+                        onclick={handlePersonaClick}>
+                        {persona.firstName}
+                    </button>
+                </template>
+            </nav>
+        </template>
+        <p class="c-demo-bar__role">{personaRole}</p>
+    </div>
+</template>

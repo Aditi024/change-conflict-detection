@@ -1,0 +1,55 @@
+.lightning-layout_custom {
+    --_slds-c-globalheader-color-background: var(--slds-g-color-surface-container-1, #ffffff);
+}
+
+.c-header-search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-header-search__field {
+    width: 21.25rem;
+    height: var(--slds-g-sizing-9, 2rem);
+    --slds-c-input-radius-border: var(--slds-g-radius-border-pill, 15rem);
+}
+
+.header__ask {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    gap: 6px;
+    height: var(--slds-g-sizing-9, 2rem);
+    min-height: var(--slds-g-sizing-9, 2rem);
+    padding-inline: var(--slds-g-spacing-3, 0.75rem);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    /* pill, not circle — circle is 100% and turns this into an ellipse */
+    border-radius: var(--slds-g-radius-border-pill, 15rem);
+    background: var(--slds-g-color-surface-1, #ffffff);
+    color: var(--slds-g-color-accent-2, #0250d9);
+    font-size: var(--slds-g-font-scale-base, 0.8125rem);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: none;
+    font-family: inherit;
+}
+
+.header__ask:hover {
+    background: linear-gradient(90deg, #f3eeff 0%, #e3f0ff 48%, #eae6f8 100%);
+    border-color: #d9d2f0;
+}
+
+.lightning-button-icon_custom,
+.lightning-button-icon-stateful_custom {
+    --slds-c-icon-color-foreground: light-dark(var(--slds-g-color-palette-neutral-60), var(--slds-g-color-palette-neutral-40));
+    --slds-c-button-text-color-hover: light-dark(var(--slds-g-color-palette-neutral-50), var(--slds-g-color-palette-neutral-30));
+}
+
+.lightning-button-menu_custom {
+    border-inline-end-width: 1px;
+}

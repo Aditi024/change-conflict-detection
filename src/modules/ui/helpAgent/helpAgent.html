@@ -1,0 +1,98 @@
+<template lwc:render-mode="light">
+    <div class={panelClass}>
+        <button
+            class="c-help__fab"
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls="help-agent-panel"
+            title={toggleLabel}
+            onclick={handleToggle}>
+            <lightning-icon
+                icon-name="utility:einstein"
+                size="small"
+                alternative-text="Help Agent">
+            </lightning-icon>
+        </button>
+
+        <section
+            lwc:if={isOpen}
+            id="help-agent-panel"
+            class="c-help__panel"
+            aria-label="Agentforce Help Agent">
+            <header class="c-help__header">
+                <div>
+                    <div class="c-help__heading">
+                        <h2 class="c-help__title">Help Agent</h2>
+                        <span class="c-help__badge">Prototype</span>
+                    </div>
+                    <p class="c-help__subtitle">Grounded in Apex Fiber IT Service</p>
+                </div>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    alternative-text="Close Help Agent"
+                    title="Close Help Agent"
+                    variant="bare"
+                    onclick={handleToggle}>
+                </lightning-button-icon>
+            </header>
+
+            <div class="c-help__thread" aria-live="polite">
+                <template for:each={messages} for:item="message">
+                    <div key={message.id} class={message.rowClass}>
+                        <span class={message.avatarClass} aria-hidden="true">{message.avatar}</span>
+                        <div class={message.bubbleClass}>
+                            <p class="c-help__text">{message.text}</p>
+                            <div class="c-help__incident" lwc:if={message.isIncident}>
+                                <p class="c-help__incident-kicker">Active incident</p>
+                                <p class="c-help__incident-title">{incidentTitle}</p>
+                                <ul class="c-help__meta">
+                                    <li>Status: Working</li>
+                                    <li>Priority: P1 — Critical</li>
+                                    <li>ETA: 2 hours</li>
+                                    <li>Case linked</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <div class="c-help__thinking" lwc:if={thinking}>
+                    <span class="c-help__thinking-label">Checking live incident status</span>
+                </div>
+            </div>
+
+            <div class="c-help__chips">
+                <lightning-button
+                    lwc:if={showStatusChip}
+                    label="What's going on with my internet?"
+                    variant="neutral"
+                    onclick={handleChipStatus}
+                    title="Ask about the outage">
+                </lightning-button>
+                <lightning-button
+                    lwc:if={showNotifyChip}
+                    label="Notify me when it's resolved"
+                    variant="neutral"
+                    onclick={handleChipNotify}
+                    title="Request a resolution notification">
+                </lightning-button>
+            </div>
+
+            <div class="c-help__composer">
+                <lightning-textarea
+                    label="Message the Help Agent"
+                    variant="label-hidden"
+                    placeholder="Ask about an outage or a case…"
+                    value={composerValue}
+                    onchange={handleComposerInput}>
+                </lightning-textarea>
+                <lightning-button
+                    class="slds-m-top_x-small"
+                    label="Send"
+                    variant="brand"
+                    onclick={handleSend}
+                    title="Send message">
+                </lightning-button>
+            </div>
+        </section>
+    </div>
+</template>

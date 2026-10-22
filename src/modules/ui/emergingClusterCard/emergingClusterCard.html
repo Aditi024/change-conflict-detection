@@ -1,0 +1,76 @@
+<template lwc:render-mode="light">
+    <article class="c-cluster-card" aria-labelledby="emerging-cluster-title">
+        <header class="c-cluster-card__header">
+            <lightning-icon
+                icon-name="utility:sparkle"
+                size="small"
+                alternative-text="AI detected">
+            </lightning-icon>
+            <div class="c-cluster-card__heading">
+                <p class="c-cluster-card__kicker">Emerging Cluster · {cluster.id}</p>
+                <h2 id="emerging-cluster-title" class="c-cluster-card__title">{headline}</h2>
+            </div>
+            <lightning-badge
+                class="c-cluster-card__trend"
+                label={trendLabel}
+                icon-name="utility:trending">
+            </lightning-badge>
+            <lightning-button-icon
+                icon-name="utility:close"
+                variant="bare"
+                alternative-text="Dismiss cluster"
+                title="Dismiss cluster"
+                onclick={handleDismiss}>
+            </lightning-button-icon>
+        </header>
+
+        <p class="c-cluster-card__symptom">
+            <span class="c-cluster-card__label">Common symptom</span>
+            “{cluster.symptom}”
+        </p>
+
+        <dl class="c-cluster-card__facts">
+            <div class="c-cluster-card__fact">
+                <dt class="c-cluster-card__label">
+                    <lightning-icon icon-name="utility:hierarchy" size="xx-small" alternative-text=""></lightning-icon>
+                    Suggested CIs
+                </dt>
+                <dd class="c-cluster-card__chips">
+                    <template for:each={cluster.suggestedCIs} for:item="ci">
+                        <lightning-badge key={ci} class="c-cluster-card__ci" label={ci}></lightning-badge>
+                    </template>
+                </dd>
+            </div>
+            <div class="c-cluster-card__fact">
+                <dt class="c-cluster-card__label">
+                    <lightning-icon icon-name="utility:location" size="xx-small" alternative-text=""></lightning-icon>
+                    Geography
+                </dt>
+                <dd class="c-cluster-card__value">
+                    <strong>{cluster.region}</strong> · {countriesLabel}
+                </dd>
+            </div>
+            <div class="c-cluster-card__fact">
+                <dt class="c-cluster-card__label">
+                    <lightning-icon icon-name="utility:clock" size="xx-small" alternative-text=""></lightning-icon>
+                    Time window
+                </dt>
+                <dd class="c-cluster-card__value">{windowLabel} today</dd>
+            </div>
+        </dl>
+
+        <footer class="c-cluster-card__footer">
+            <lightning-button
+                label="Investigate cluster"
+                variant="neutral"
+                onclick={handleInvestigate}>
+            </lightning-button>
+            <lightning-button
+                label="Propose Major Incident"
+                variant="brand"
+                icon-name="utility:incident"
+                onclick={handlePropose}>
+            </lightning-button>
+        </footer>
+    </article>
+</template>

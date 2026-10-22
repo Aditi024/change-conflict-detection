@@ -1,0 +1,25 @@
+<template lwc:render-mode="light">
+  <div class="palette">
+    <div class="palette__menu">
+      <div class="palette__title">Skills</div>
+      <ul class="palette__list">
+        <template for:each={decoratedSkills} for:item="skill">
+          <li
+            key={skill.id}
+            class={skill.cssClass}
+            data-id={skill.id}
+            onmouseover={handleHover}
+            onclick={handleSelect}
+          >
+            <img class="palette__icon" src={skillIcon} alt="" aria-hidden="true" />
+            <span class="palette__name">{skill.name}</span>
+          </li>
+        </template>
+      </ul>
+    </div>
+
+    <template if:true={activeDescription}>
+      <div class="palette__tooltip">{activeDescription}</div>
+    </template>
+  </div>
+</template>

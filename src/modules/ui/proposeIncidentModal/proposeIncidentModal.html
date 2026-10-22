@@ -1,0 +1,128 @@
+<template>
+    <lightning-modal-header label="New Incident"></lightning-modal-header>
+    <lightning-modal-body>
+        <div class="c-incident-form">
+            <p class="c-incident-form__legend">
+                <abbr class="slds-required" title="required">*</abbr> = Required Information
+            </p>
+
+            <section class="c-incident-form__section">
+                <h2 class="c-incident-form__heading">Incident Details</h2>
+                <lightning-input
+                    name="subject"
+                    label="Subject"
+                    value={subject}
+                    required
+                    onchange={handleChange}>
+                </lightning-input>
+                <lightning-textarea
+                    name="description"
+                    label="Description"
+                    value={description}
+                    onchange={handleChange}>
+                </lightning-textarea>
+                <div class="c-incident-form__row">
+                    <lightning-combobox
+                        name="impact"
+                        label="Impact"
+                        value={impact}
+                        options={impactOptions}
+                        required
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        name="urgency"
+                        label="Urgency"
+                        value={urgency}
+                        options={urgencyOptions}
+                        required
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                </div>
+                <lightning-input
+                    type="checkbox"
+                    name="majorIncident"
+                    label="Major Incident"
+                    checked={majorIncident}
+                    onchange={handleChange}>
+                </lightning-input>
+            </section>
+
+            <section class="c-incident-form__section c-incident-form__section_shaded">
+                <h2 class="c-incident-form__heading">Working Details</h2>
+                <div class="c-incident-form__row">
+                    <lightning-combobox
+                        name="status"
+                        label="Status"
+                        value={status}
+                        options={statusOptions}
+                        required
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        name="reportedMethod"
+                        label="Reported Method"
+                        value={reportedMethod}
+                        options={reportedMethodOptions}
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                </div>
+                <lightning-input
+                    type="datetime"
+                    name="detectedAt"
+                    label="Detected Date Time"
+                    value={detectedAt}
+                    timezone="UTC"
+                    onchange={handleChange}>
+                </lightning-input>
+                <div class="c-incident-form__row">
+                    <lightning-combobox
+                        name="category"
+                        label="Category"
+                        value={category}
+                        options={categoryOptions}
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        name="subCategory"
+                        label="Sub Category"
+                        value={subCategory}
+                        options={subCategoryOptions}
+                        onchange={handleChange}>
+                    </lightning-combobox>
+                </div>
+            </section>
+
+            <section class="c-incident-form__section">
+                <h2 class="c-incident-form__heading">Related Records</h2>
+                <div class="c-incident-form__row">
+                    <lightning-input
+                        label="Linked Cases"
+                        value={caseSummary}
+                        read-only>
+                    </lightning-input>
+                    <lightning-input
+                        label="Suggested Configuration Items"
+                        value={suggestedCIs}
+                        read-only>
+                    </lightning-input>
+                </div>
+            </section>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+        <lightning-button
+            label="Save &amp; New"
+            variant="neutral"
+            onclick={handleSaveAndNew}
+            class="slds-m-left_x-small">
+        </lightning-button>
+        <lightning-button
+            label="Save"
+            variant="brand"
+            onclick={handleSave}
+            class="slds-m-left_x-small">
+        </lightning-button>
+    </lightning-modal-footer>
+</template>

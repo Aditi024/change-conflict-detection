@@ -1,0 +1,154 @@
+ui-cluster-agent-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.c-agent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__thread {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__bubble {
+    align-self: flex-end;
+    margin-inline-start: var(--slds-g-spacing-8, 3rem);
+    margin-block: 0;
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-3, 0.75rem);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background-color: var(--slds-g-color-accent-container-1, #0176d3);
+    color: var(--slds-g-color-on-accent-1, #ffffff);
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+}
+
+.c-agent__composer {
+    flex-shrink: 0;
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    padding: var(--slds-g-spacing-2, 0.5rem);
+    background-color: var(--slds-g-color-surface-1, #ffffff);
+}
+
+.c-agent__composer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--slds-g-spacing-1, 0.25rem);
+}
+
+.c-agent__row {
+    display: flex;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-agent__text {
+    margin: 0;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+.c-agent__card,
+.c-agent__case {
+    background-color: var(--slds-g-color-surface-container-1, #f3f3f3);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    padding: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    margin-bottom: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-agent__card-title {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    line-height: var(--slds-g-font-lineheight-3, 1.375);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+
+.c-agent__facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    margin: 0;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+}
+
+.c-agent__fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__fact dt {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-agent__fact dd {
+    margin: 0;
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    text-align: right;
+    font-weight: var(--slds-g-font-weight-6, 600);
+}
+
+.c-agent__ci {
+    margin: 0;
+}
+
+.c-agent__reasons {
+    margin: 0;
+    padding-left: var(--slds-g-spacing-5, 1.5rem);
+    list-style: disc;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+.c-agent__cases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.c-agent__case {
+    background-color: var(--slds-g-color-surface-1, #ffffff);
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+}
+
+.c-agent__case-subject {
+    margin: 0;
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-weight: var(--slds-g-font-weight-6, 600);
+}
+
+.c-agent__case-meta {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}

@@ -1,0 +1,337 @@
+<template lwc:render-mode="light">
+    <div class="c-graph-page" lwc:if={showServiceGraph}>
+        <div class="c-subtabs" role="tablist" aria-label="Incident workspace">
+            <button class="c-subtab" type="button" role="tab" onclick={handleCloseGraph}>
+                <lightning-icon icon-name="standard:incident" size="x-small" alternative-text=""></lightning-icon>
+                <span>{incident.number}</span>
+            </button>
+            <button class="c-subtab c-subtab_active" type="button" role="tab" aria-selected="true">
+                <lightning-icon icon-name="standard:hierarchy" size="x-small" alternative-text=""></lightning-icon>
+                <span>Service Graph</span>
+            </button>
+        </div>
+        <ui-service-graph></ui-service-graph>
+    </div>
+    <div class="c-console" lwc:else>
+        <aside class="c-console__left" aria-label="Incident context">
+            <article class={highlightsClass}>
+                <header class="c-console-card__header">
+                    <lightning-icon icon-name="standard:incident" size="small" alternative-text="Incident"></lightning-icon>
+                    <h2 class="c-console-card__title">Incident Details</h2>
+                    <lightning-button-icon
+                        class="c-console-card__toggle"
+                        icon-name={highlightsToggleIcon}
+                        variant="border-filled"
+                        alternative-text={highlightsToggleLabel}
+                        title={highlightsToggleLabel}
+                        onclick={handleHighlightsToggle}>
+                    </lightning-button-icon>
+                </header>
+                <div class="slds-grid slds-gutters" lwc:if={highlightsOpen}>
+                    <div class="slds-col slds-size_1-of-2">
+                        <template for:each={highlightLeftFields} for:item="field">
+                            <ui-record-field key={field.id} record={field}></ui-record-field>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <template for:each={highlightRightFields} for:item="field">
+                            <ui-record-field key={field.id} record={field}></ui-record-field>
+                        </template>
+                    </div>
+                </div>
+            </article>
+
+            <article class="c-console-card">
+                <div class="c-contact">
+                    <lightning-avatar
+                        size="large"
+                        initials={customerInitials}
+                        fallback-icon-name="standard:user"
+                        alternative-text={customerName}
+                        variant="circle">
+                    </lightning-avatar>
+                    <h2 class="c-contact__name">{customerName}</h2>
+                </div>
+                <p class="c-contact__row">
+                    <lightning-icon icon-name="utility:email" size="xx-small" alternative-text="Email"></lightning-icon>
+                    <lightning-formatted-email value={customerEmail} hide-icon></lightning-formatted-email>
+                </p>
+                <p class="c-contact__row">
+                    <lightning-icon icon-name="utility:call_2" size="xx-small" alternative-text="Phone"></lightning-icon>
+                    <lightning-formatted-phone value={customerPhone}></lightning-formatted-phone>
+                </p>
+                <p class="c-contact__row">
+                    <lightning-icon icon-name="utility:checkin" size="xx-small" alternative-text="Location"></lightning-icon>
+                    <span>{customerLocation}</span>
+                </p>
+            </article>
+
+            <article class="c-console-card c-console-card_actions">
+                <header class="c-console-card__header">
+                    <lightning-icon icon-name="standard:action_list_component" size="small" alternative-text="Actions and Recommendations"></lightning-icon>
+                    <h2 class="c-console-card__title">Actions &amp; Recommendations</h2>
+                </header>
+                <div class="c-mini-tabs" role="tablist" aria-label="Actions and history">
+                    <button class={actionsTabClass} type="button" role="tab" data-tab="actions" onclick={handleActionsTab}>Actions</button>
+                    <button class={historyTabClass} type="button" role="tab" data-tab="history" onclick={handleActionsTab}>History</button>
+                </div>
+                <div class="c-actions-panel" lwc:if={isActionsTab}>
+                    <lightning-button class="slds-m-top_small" variant="brand" label="Add" title="Add" stretch={addButtonStretch}></lightning-button>
+                    <div class="slds-illustration slds-illustration_small c-actions-empty">
+                        <img src={emptyStateTasksSrc} class="c-actions-empty__image" alt="">
+                    </div>
+                    <p class="slds-assistive-text">You don't have any actions yet. Add an action to get started.</p>
+                </div>
+                <div class="c-actions-panel" lwc:if={isHistoryTab}>
+                    <div class="slds-illustration slds-illustration_small c-actions-empty">
+                        <img src={emptyStateEventsSrc} class="c-actions-empty__image" alt="">
+                    </div>
+                    <p class="slds-assistive-text">No history for this incident.</p>
+                </div>
+            </article>
+        </aside>
+
+        <div class="c-console__center">
+            <div class="c-record-head">
+                <div class="c-record-head__identity">
+                    <lightning-icon icon-name="standard:incident" size="medium" alternative-text="Incident"></lightning-icon>
+                    <div>
+                        <p class="c-record-head__type">Incident</p>
+                        <h1 class="c-record-head__title">{incident.number}</h1>
+                    </div>
+                </div>
+                <div class="c-record-head__actions">
+                    <lightning-button label="New Note" title="New Note"></lightning-button>
+                    <lightning-button label="Edit" title="Edit"></lightning-button>
+                    <lightning-button label="Change Owner" title="Change Owner"></lightning-button>
+                    <lightning-button-menu label="New" alternative-text="New" variant="border-filled" menu-alignment="right">
+                        <lightning-menu-item label="New Task" value="task"></lightning-menu-item>
+                        <lightning-menu-item label="New Note" value="note"></lightning-menu-item>
+                    </lightning-button-menu>
+                    <lightning-button-menu label="Associate" alternative-text="Associate" variant="border-filled" menu-alignment="right">
+                        <lightning-menu-item label="Associate Account" value="account"></lightning-menu-item>
+                        <lightning-menu-item label="Associate Asset" value="asset"></lightning-menu-item>
+                        <lightning-menu-item label="Associate Case" value="case"></lightning-menu-item>
+                    </lightning-button-menu>
+                </div>
+            </div>
+
+            <section class="c-workspace">
+                <div class="c-workspace__tabs" role="tablist" aria-label="Incident workspace">
+                    <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
+                    <button class={relatedTabClass} type="button" role="tab" data-tab="related" onclick={handleTab}>Related</button>
+                    <button class={tasksTabClass} type="button" role="tab" data-tab="tasks" onclick={handleTab}>Tasks</button>
+                    <button class={associationsTabClass} type="button" role="tab" data-tab="associations" onclick={handleTab}>Associations</button>
+                    <button class={commsTabClass} type="button" role="tab" data-tab="communications" onclick={handleTab}>Communications</button>
+                </div>
+
+                <div class="c-workspace__body c-workspace__body_details" lwc:if={isDetailsTab}>
+                    <section class={incidentSectionClass}>
+                        <h3 class="c-expand-section__title">
+                            <button class="c-expand-section__action" type="button" aria-expanded={incidentSectionOpen} aria-controls="incident-details-section" onclick={handleIncidentSection}>
+                                <lightning-icon class="c-expand-section__icon" icon-name="utility:switch" size="x-small" alternative-text=""></lightning-icon>
+                                <span class="slds-truncate">Incident Details</span>
+                            </button>
+                        </h3>
+                        <div id="incident-details-section" class="c-expand-section__content" lwc:if={incidentSectionOpen}>
+                            <template for:each={detailsFullFields} for:item="field">
+                                <ui-record-field key={field.id} record={field}></ui-record-field>
+                            </template>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <template for:each={detailsPairLeftFields} for:item="field">
+                                        <ui-record-field key={field.id} record={field}></ui-record-field>
+                                    </template>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <template for:each={detailsPairRightFields} for:item="field">
+                                        <ui-record-field key={field.id} record={field}></ui-record-field>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class={workingSectionClass}>
+                        <h3 class="c-expand-section__title">
+                            <button class="c-expand-section__action" type="button" aria-expanded={workingSectionOpen} aria-controls="working-details-section" onclick={handleWorkingSection}>
+                                <lightning-icon class="c-expand-section__icon" icon-name="utility:switch" size="x-small" alternative-text=""></lightning-icon>
+                                <span class="slds-truncate">Working Details</span>
+                            </button>
+                        </h3>
+                        <div id="working-details-section" class="c-expand-section__content" lwc:if={workingSectionOpen}>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <template for:each={workingLeftFields} for:item="field">
+                                        <ui-record-field key={field.id} record={field}></ui-record-field>
+                                    </template>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <template for:each={workingRightFields} for:item="field">
+                                        <ui-record-field key={field.id} record={field}></ui-record-field>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class={commsSectionClass}>
+                        <h3 class="c-expand-section__title">
+                            <button class="c-expand-section__action" type="button" aria-expanded={commsSectionOpen} aria-controls="customer-communication-section" onclick={handleCommsSection}>
+                                <lightning-icon class="c-expand-section__icon" icon-name="utility:switch" size="x-small" alternative-text=""></lightning-icon>
+                                <span class="slds-truncate">Customer Communication</span>
+                            </button>
+                        </h3>
+                        <div id="customer-communication-section" class="c-expand-section__content" lwc:if={commsSectionOpen}>
+                            <template for:each={communicationFields} for:item="field">
+                                <ui-record-field key={field.id} record={field}></ui-record-field>
+                            </template>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="c-workspace__body c-workspace__body_related" lwc:if={isRelatedTab}>
+                    <lightning-card title={affectedCiTitle} icon-name="standard:incident">
+                        <div slot="actions">
+                            <lightning-button label="Add" title="Add"></lightning-button>
+                            <lightning-button class="slds-m-left_xx-small" label="Remove" title="Remove"></lightning-button>
+                        </div>
+                        <p class="slds-text-body_small slds-p-horizontal_small slds-p-bottom_xx-small">{affectedCiMeta}</p>
+                        <lightning-datatable
+                            key-field="id"
+                            data={affectedCiRows}
+                            columns={ciColumns}
+                            selected-rows={selectedAffectedCiIds}
+                            onrowaction={handleRowAction}>
+                        </lightning-datatable>
+                    </lightning-card>
+
+                    <lightning-card class="slds-m-top_small" title={impactedCiTitle} icon-name="standard:asset_object">
+                        <div slot="actions">
+                            <lightning-button label="Add" title="Add"></lightning-button>
+                            <lightning-button class="slds-m-left_xx-small" label="Remove" title="Remove"></lightning-button>
+                        </div>
+                        <p class="slds-text-body_small slds-p-horizontal_small slds-p-bottom_xx-small">{impactedCiMeta}</p>
+                        <lightning-datatable
+                            key-field="id"
+                            data={impactedCiRows}
+                            columns={ciColumns}
+                            onrowaction={handleRowAction}>
+                        </lightning-datatable>
+                    </lightning-card>
+
+                    <lightning-card class="slds-m-top_small" title={impactedContactTitle} icon-name="standard:contact">
+                        <div slot="actions">
+                            <lightning-button label="Add" title="Add"></lightning-button>
+                            <lightning-button class="slds-m-left_xx-small" label="Remove" title="Remove"></lightning-button>
+                        </div>
+                        <p class="slds-text-body_small slds-p-horizontal_small slds-p-bottom_xx-small">{impactedContactMeta}</p>
+                        <lightning-datatable
+                            key-field="id"
+                            data={impactedContactRows}
+                            columns={contactColumns}
+                            selected-rows={selectedContactIds}>
+                        </lightning-datatable>
+                    </lightning-card>
+                </div>
+
+                <div class="c-workspace__body" lwc:if={isTasksTab}>
+                    <lightning-card title="Open Tasks" icon-name="standard:task">
+                        <p class="slds-p-around_medium slds-text-body_small">No tasks for this incident.</p>
+                    </lightning-card>
+                </div>
+
+                <div class="c-workspace__body" lwc:if={isAssociationsTab}>
+                    <lightning-card title="Associated Cases" icon-name="standard:case">
+                        <lightning-datatable
+                            key-field="id"
+                            data={associationRows}
+                            columns={associationColumns}>
+                        </lightning-datatable>
+                    </lightning-card>
+                </div>
+
+                <div class="c-workspace__body" lwc:if={isCommsTab}>
+                        <div class="slds-scoped-notification slds-theme_info slds-m-bottom_small" role="status" lwc:if={associated}>
+                            Recipients from cases linked to this incident have been auto-populated.
+                        </div>
+
+                        <lightning-card title="Post">
+                            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                                <lightning-input
+                                    type="toggle"
+                                    label="Public post"
+                                    checked={publicPost}
+                                    onchange={handlePublicToggle}>
+                                </lightning-input>
+                                <div class="slds-m-top_small" lwc:if={associated}>
+                                    <p class="slds-text-title_caps slds-m-bottom_xx-small">Recipients</p>
+                                    <lightning-pill label="Customers of assigned cases"></lightning-pill>
+                                    <lightning-pill label="Customers of Affected CIs" class="slds-m-left_xx-small"></lightning-pill>
+                                </div>
+                                <div class="slds-m-top_small" lwc:if={associated}>
+                                    <p class="slds-text-title_caps slds-m-bottom_xx-small">Channels</p>
+                                    <lightning-button-group>
+                                        <lightning-button
+                                            label="WhatsApp"
+                                            variant={whatsappVariant}
+                                            onclick={handleWhatsApp}
+                                            title="Toggle WhatsApp">
+                                        </lightning-button>
+                                        <lightning-button
+                                            label="SMS"
+                                            variant={smsVariant}
+                                            onclick={handleSms}
+                                            title="Toggle SMS">
+                                        </lightning-button>
+                                    </lightning-button-group>
+                                </div>
+                                <lightning-input
+                                    class="slds-m-top_small"
+                                    type="toggle"
+                                    label="Do not accept replies"
+                                    checked={noReplies}
+                                    onchange={handleRepliesToggle}>
+                                </lightning-input>
+                                <lightning-textarea
+                                    class="slds-m-top_small"
+                                    label="Share an update"
+                                    value={postBody}
+                                    onchange={handlePostChange}>
+                                </lightning-textarea>
+                                <div class="slds-m-top_small">
+                                    <lightning-button
+                                        label="Draft with AI"
+                                        variant="neutral"
+                                        onclick={handleDraft}
+                                        title="Draft with AI">
+                                    </lightning-button>
+                                    <lightning-button
+                                        class="slds-m-left_x-small"
+                                        label="Send broadcast"
+                                        variant="brand"
+                                        onclick={handleSend}
+                                        title="Send broadcast">
+                                    </lightning-button>
+                                </div>
+                                <div class="slds-scoped-notification slds-theme_success slds-m-top_small" role="status" lwc:if={broadcastSent}>
+                                    Proactive update queued to all affected contacts.
+                                </div>
+                            </div>
+                        </lightning-card>
+
+                        <lightning-card title="All Communications" class="slds-m-top_small">
+                            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                                <p class="slds-text-title_caps">#allaccount names</p>
+                                <p class="slds-text-body_regular slds-m-top_x-small">{postedCopy}</p>
+                            </div>
+                        </lightning-card>
+                </div>
+            </section>
+        </div>
+
+        <aside class="c-console__right" aria-label="Action Launcher">
+            <ui-incident-assist></ui-incident-assist>
+        </aside>
+    </div>
+</template>

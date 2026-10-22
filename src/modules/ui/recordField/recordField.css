@@ -1,0 +1,52 @@
+:host {
+    display: block;
+}
+
+.c-record-field {
+    padding-block: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-2, 0.5rem);
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+}
+
+.c-record-field__label {
+    display: block;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    margin-bottom: var(--slds-g-spacing-1, 0.25rem);
+}
+
+.c-record-field__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    min-height: var(--slds-g-spacing-5, 1.25rem);
+}
+
+.c-record-field__value {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    min-width: 0;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    color: var(--slds-g-color-on-surface-2, #181818);
+    word-break: break-word;
+}
+
+.c-record-field__stack {
+    min-width: 0;
+}
+
+.c-record-field__meta {
+    display: block;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-record-field__lock {
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    flex-shrink: 0;
+}
+
+.c-record-field lightning-button-icon {
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}

@@ -1,0 +1,46 @@
+@import "../demoShared/demoShared.css";
+
+:host {
+  display: block;
+  animation: step-in 0.35s ease both;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-2);
+  padding: 3px 0;
+  font-size: var(--slds-g-font-scale-base);
+  color: var(--slds-g-color-on-surface-1);
+}
+.step__icon { flex: 0 0 auto; display: inline-flex; }
+.step__skill-icon { display: block; object-fit: contain; }
+.step__text { flex: 1; }
+.step__count {
+  color: var(--slds-g-color-on-surface-1);
+  font-size: var(--slds-g-font-scale-neg-1);
+  white-space: nowrap;
+}
+.step__spark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.step__spark--fade { opacity: 0; }
+.step__star { display: inline-flex; animation: step-spark-pulse 1.4s ease-in-out infinite; }
+.step__star--2 { animation-delay: 0.2s; }
+.step__star--3 { animation-delay: 0.4s; }
+.step__star svg { display: block; }
+
+@keyframes step-spark-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

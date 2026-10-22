@@ -1,0 +1,46 @@
+<template lwc:render-mode="light">
+    <div class="c-record-field">
+        <span class="c-record-field__label">{resolvedLabel}</span>
+        <div class="c-record-field__body">
+            <div class="c-record-field__stack">
+                <div class="c-record-field__value">
+                    <lightning-avatar
+                        lwc:if={showAvatar}
+                        size="x-small"
+                        initials={resolvedInitials}
+                        fallback-icon-name="standard:user"
+                        alternative-text={resolvedValue}
+                        variant="circle">
+                    </lightning-avatar>
+                    <lightning-input
+                        lwc:if={showCheckbox}
+                        type="checkbox"
+                        checked={isChecked}
+                        variant="label-hidden"
+                        label={resolvedLabel}>
+                    </lightning-input>
+                    <a lwc:elseif={showLink} href="#" class="slds-text-link" onclick={handleLinkClick}>{resolvedValue}</a>
+                    <lightning-formatted-email lwc:elseif={showEmail} value={resolvedValue} hide-icon></lightning-formatted-email>
+                    <lightning-formatted-phone lwc:elseif={showPhone} value={resolvedValue}></lightning-formatted-phone>
+                    <span lwc:elseif={showText}>{resolvedValue}</span>
+                </div>
+                <span class="c-record-field__meta" lwc:if={resolvedMeta}>{resolvedMeta}</span>
+            </div>
+            <lightning-icon
+                lwc:if={showLock}
+                class="c-record-field__lock"
+                icon-name="utility:lock"
+                size="xx-small"
+                alternative-text="Read only">
+            </lightning-icon>
+            <lightning-button-icon
+                lwc:else
+                icon-name="utility:edit"
+                variant="bare"
+                size="x-small"
+                alternative-text={editLabel}
+                title={editLabel}>
+            </lightning-button-icon>
+        </div>
+    </div>
+</template>

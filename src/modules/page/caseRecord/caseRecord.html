@@ -1,0 +1,200 @@
+<template lwc:render-mode="light">
+    <div class="c-case-page">
+        <div class="slds-notify slds-notify_alert slds-alert_warning c-case-alert" role="alert" lwc:if={showBanner}>
+            <span class="slds-assistive-text">warning</span>
+            <lightning-icon
+                class="slds-m-right_x-small"
+                icon-name="utility:warning"
+                size="x-small"
+                alternative-text="Warning">
+            </lightning-icon>
+            <h2 class="c-case-alert__message">
+                This case is assigned to Incident <a href="#incident" onclick={handleIncidentClick}>{incidentNumber}</a> ETR: {incidentEtr}
+            </h2>
+            <div class="slds-notify__close">
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare"
+                    alternative-text="Close"
+                    title="Close"
+                    onclick={handleDismissBanner}>
+                </lightning-button-icon>
+            </div>
+        </div>
+        <div class="c-console">
+        <aside class="c-console__left" aria-label="Case context">
+            <article class="c-console-card">
+                <header class="c-console-card__header">
+                    <lightning-icon icon-name="standard:case" size="small" alternative-text="Case"></lightning-icon>
+                    <h2 class="c-console-card__title">Case Details</h2>
+                </header>
+                <div class="c-console-card__grid">
+                    <div class="c-field">
+                        <span class="c-field__label">Subject</span>
+                        <span class="c-field__value">{subject}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Case Number</span>
+                        <span class="c-field__value">{caseNumber}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Priority</span>
+                        <span class="c-field__value">{priority}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Status</span>
+                        <span class="c-field__value">{status}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Origin</span>
+                        <span class="c-field__value">{origin}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Account</span>
+                        <span class="c-field__value">{accountName}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Related incident</span>
+                        <span class="c-field__value">{relatedIncident}</span>
+                    </div>
+                    <div class="c-field">
+                        <span class="c-field__label">Impacted asset</span>
+                        <span class="c-field__value">{assetName}</span>
+                    </div>
+                </div>
+            </article>
+
+            <lightning-card title="Customer" icon-name="standard:contact">
+                <div class="slds-p-around_medium">
+                    <lightning-tile label={contactName} type="media">
+                        <lightning-avatar
+                            slot="media"
+                            size="medium"
+                            initials={contactInitials}
+                            fallback-icon-name="standard:contact"
+                            alternative-text={contactName}
+                            variant="circle">
+                        </lightning-avatar>
+                        <p class="slds-text-body_small slds-m-bottom_small">
+                            IT Director · {accountName}
+                        </p>
+                        <p class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                            <lightning-icon
+                                class="slds-m-right_x-small"
+                                icon-name="utility:email"
+                                size="xx-small"
+                                alternative-text="Email">
+                            </lightning-icon>
+                            <lightning-formatted-email value={contactEmail} hide-icon></lightning-formatted-email>
+                        </p>
+                        <p class="slds-grid slds-grid_vertical-align-center">
+                            <lightning-icon
+                                class="slds-m-right_x-small"
+                                icon-name="utility:world"
+                                size="xx-small"
+                                alternative-text="Location">
+                            </lightning-icon>
+                            <span class="slds-text-body_small">Bangalore headquarters</span>
+                        </p>
+                    </lightning-tile>
+                </div>
+            </lightning-card>
+
+            <article class="c-console-card">
+                <header class="c-console-card__header">
+                    <lightning-icon icon-name="standard:task" size="small" alternative-text="Timeline"></lightning-icon>
+                    <h2 class="c-console-card__title">Audit Timeline</h2>
+                </header>
+                <ol class="c-audit">
+                    <template for:each={auditItems} for:item="item">
+                        <li key={item.id} class="c-audit__item">
+                            <span class="c-audit__dot" aria-hidden="true"></span>
+                            <div>
+                                <p class="c-audit__title">{item.title}</p>
+                                <p class="c-audit__time">{item.time}</p>
+                                <p class="c-audit__desc">{item.description}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ol>
+            </article>
+        </aside>
+
+        <div class="c-console__center">
+            <div class="c-record-head">
+                <div class="c-record-head__identity">
+                    <lightning-icon icon-name="standard:case" size="medium" alternative-text="Case"></lightning-icon>
+                    <div>
+                        <p class="c-record-head__type">Case · {caseNumber}</p>
+                        <h1 class="c-record-head__title">{subject}</h1>
+                    </div>
+                </div>
+                <lightning-button-group class="c-record-head__actions">
+                    <lightning-button label="Follow" variant="neutral" title="Follow"></lightning-button>
+                    <lightning-button label="Edit" variant="neutral" title="Edit"></lightning-button>
+                    <lightning-button label="Change Owner" variant="neutral" title="Change Owner"></lightning-button>
+                    <lightning-button label="Close Case" variant="neutral" title="Close Case"></lightning-button>
+                </lightning-button-group>
+            </div>
+
+            <ol class="c-path" aria-label="Case progress">
+                <template for:each={pathSteps} for:item="step">
+                    <li key={step.id} class={step.className}>
+                        <span>{step.label}</span>
+                    </li>
+                </template>
+            </ol>
+
+            <section class="c-feed">
+                <div class="c-feed__tabs" role="tablist" aria-label="Case workspace">
+                    <button class={feedTabClass} type="button" role="tab" data-tab="feed" onclick={handleTab}>Feed</button>
+                    <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
+                    <button class={relatedTabClass} type="button" role="tab" data-tab="related" onclick={handleTab}>Related</button>
+                </div>
+
+                <div class="c-feed__body" lwc:if={isFeedTab}>
+                    <div class="c-composer">
+                        <lightning-input
+                            type="text"
+                            label="Share an update"
+                            variant="label-hidden"
+                            placeholder="Share an update...">
+                        </lightning-input>
+                        <lightning-button label="Share" variant="brand" title="Share"></lightning-button>
+                    </div>
+                    <template for:each={feedItems} for:item="item">
+                        <article key={item.id} class="slds-media c-feed__item">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <p class="c-feed__name">{item.name}</p>
+                                <p class="c-feed__time">{item.time}</p>
+                                <p class="c-feed__text">{item.body}</p>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                <div class="c-feed__body" lwc:if={isDetailsTab}>
+                    <lightning-input label="Subject" value={subject} read-only></lightning-input>
+                    <lightning-textarea class="slds-m-top_small" label="Description" value={description} read-only></lightning-textarea>
+                    <lightning-input class="slds-m-top_small" label="Priority" value={priority} read-only></lightning-input>
+                    <lightning-input class="slds-m-top_small" label="Status" value={status} read-only></lightning-input>
+                    <lightning-input class="slds-m-top_small" label="Origin" value={origin} read-only></lightning-input>
+                </div>
+
+                <div class="c-feed__body" lwc:if={isRelatedTab}>
+                    <lightning-input label="Related incident" value={relatedIncident} read-only></lightning-input>
+                    <lightning-input class="slds-m-top_small" label="Impacted asset" value={assetName} read-only></lightning-input>
+                    <lightning-input class="slds-m-top_small" label="Account" value={accountName} read-only></lightning-input>
+                </div>
+            </section>
+        </div>
+
+        <aside class="c-console__right" aria-label="Service Assistant">
+            <ui-coworker-chat persona="csr"></ui-coworker-chat>
+        </aside>
+        </div>
+    </div>
+</template>

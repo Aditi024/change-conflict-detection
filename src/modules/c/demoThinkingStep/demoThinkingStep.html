@@ -1,0 +1,28 @@
+<template lwc:render-mode="light">
+  <div class="step">
+    <span class="step__icon">
+      <template if:true={skill}>
+        <img class="step__skill-icon" src={skillIcon} alt="" aria-hidden="true" width="15" height="15" />
+      </template>
+      <template if:false={skill}>
+        <svg viewBox="0 0 14.7277 14.7669" width="15" height="15" aria-hidden="true" fill="none">
+          <path fill="#5c5c5c" d="M8.58158 10.2169C9.2585 9.26 9.60927 8.04769 9.43388 6.76154C9.13234 4.59231 7.37542 2.87846 5.19388 2.67538C2.23081 2.37385 -0.276887 4.89692 0.0246517 7.89692C0.224652 10.0662 1.93234 11.8569 4.08927 12.1585C5.36927 12.3338 6.57234 11.9831 7.52619 11.3L10.8647 14.6538C11.0154 14.8046 11.24 14.8046 11.3908 14.6538L11.917 14.1246C12.0677 13.9738 12.0677 13.7215 11.9416 13.5708L8.5785 10.2169H8.58158ZM4.74157 10.6723C2.96004 10.6723 1.50465 9.23538 1.50465 7.42C1.50465 5.60462 2.96004 4.16769 4.74157 4.16769C6.52311 4.16769 7.9785 5.62923 7.9785 7.42C7.9785 9.21077 6.52311 10.6723 4.74157 10.6723Z" />
+          <path fill="#5c5c5c" d="M14.6031 2.70308L13.4277 2.11538C13.0739 1.94 12.7877 1.65385 12.6123 1.3L12.0247 0.124615C11.9416 -0.0415385 11.7016 -0.0415385 11.6185 0.124615L11.0339 1.3C10.8585 1.65077 10.5723 1.94 10.2185 2.11538L9.04311 2.70308C8.87696 2.78615 8.87696 3.02615 9.04311 3.10923L10.2154 3.69692C10.5693 3.87231 10.8554 4.15846 11.0308 4.51231L11.6185 5.68769C11.7016 5.85385 11.9416 5.85385 12.0247 5.68769L12.6123 4.51231C12.7877 4.15846 13.0739 3.87231 13.4277 3.69692L14.6031 3.10923C14.7693 3.02615 14.7693 2.78615 14.6031 2.70308Z" />
+        </svg>
+      </template>
+    </span>
+    <span class="step__text">{text}</span>
+    <template if:true={showCount}>
+      <span class="step__count">{countLabel}</span>
+    </template>
+    <template if:false={showCount}>
+      <template if:false={hideSpark}>
+        <span class={sparkClass} aria-hidden="true">
+          <span class="step__star step__star--1"><svg viewBox="0 0 16 16" width="11" height="11"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg></span>
+          <span class="step__star step__star--2"><svg viewBox="0 0 16 16" width="11" height="11"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg></span>
+          <span class="step__star step__star--3"><svg viewBox="0 0 16 16" width="11" height="11"><path fill="#9050e9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg></span>
+        </span>
+      </template>
+    </template>
+  </div>
+</template>

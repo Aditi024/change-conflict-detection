@@ -1,0 +1,134 @@
+/**
+ * Mock data for the AI Case Clustering demo (R266, PCO-004).
+ * Story: Maya (Customer Care Manager, EMEA) spots a "checkout timeout" spike.
+ *
+ * Company is fictional: Halden Home, an online retailer of home energy and
+ * comfort products (smart thermostats, heat pumps, home batteries). ~11,000
+ * employees across the EU and North America; customer care runs on Service
+ * Cloud and internal IT moved from ServiceNow to Agentforce IT Service.
+ * Profile mirrors live ITSM customers (Sunrun, CoolSys) without naming one.
+ */
+
+export const COMPANY = {
+    name: 'Halden Home',
+    storefront: 'halden.eu',
+    queue: 'EMEA Customer Care',
+};
+
+export const CLUSTER = {
+    id: 'CL-0042',
+    symptom: 'Checkout times out at the payment step',
+    caseCount: 8,
+    windowMinutes: 12,
+    newInLastFiveMinutes: 3,
+    region: 'EMEA',
+    countries: ['UK', 'Germany', 'France', 'Spain', 'Netherlands', 'Ireland', 'Italy', 'Poland'],
+    suggestedCIs: ['Checkout API · halden.eu', 'Payment Gateway · EU-West'],
+    firstSeen: '09:02',
+    lastSeen: '09:14',
+};
+
+const OPENED_DATE = '22/10/2026';
+
+const queueCase = ({ number, subject, contact, country, channel, priority, time, date = OPENED_DATE, status = 'New', clusterId = '' }) => ({
+    id: number,
+    number,
+    subject,
+    contact,
+    country,
+    channel,
+    priority,
+    status,
+    opened: `${date}, ${time}`,
+    clusterId,
+});
+
+const inCluster = (fields) => queueCase({ ...fields, clusterId: CLUSTER.id });
+
+// Everyday backlog behind the cluster: older, unrelated cases so the queue feels real.
+const BACKLOG_SUBJECTS = [
+    'Heat pump making a loud humming noise at night',
+    'Smart thermostat app will not pair over Bluetooth',
+    'Invoice shows wrong VAT number',
+    'Installer arrived without the right mounting kit',
+    'Wie kann ich meinen Liefertermin ändern?',
+    'Home battery firmware update failed',
+    'Request to cancel order before dispatch',
+    'Radiator valves missing from delivered box',
+    'Garantie für Wärmepumpe verlängern',
+    'Thermostat schedule resets after power cut',
+    'Promo code not applied to my order',
+    'Livraison prévue mais aucun transporteur',
+    'Warranty registration form keeps erroring',
+    'Need a copy of my installation certificate',
+    'Solar inverter shows error code E-21',
+    'Duplicate charge on my bank statement',
+    'Mi termostato no muestra la temperatura',
+    'Question about financing options for heat pumps',
+    'Return label never arrived by email',
+    'Energy report in the app shows no data',
+    'Bestelling kwijt na adreswijziging',
+    'Battery storage app shows offline',
+    'Book a maintenance visit for my boiler swap',
+    'Change of ownership for installed heat pump',
+];
+
+const BACKLOG_CONTACTS = [
+    ['Liam Walsh', 'Ireland'], ['Anna Schmidt', 'Germany'], ['Pierre Dubois', 'France'],
+    ['Emma de Jong', 'Netherlands'], ['Javier Ruiz', 'Spain'], ['Giulia Bianchi', 'Italy'],
+    ['Oskar Nilsson', 'Sweden'], ['Freya Hansen', 'Denmark'], ['Mateusz Kowalski', 'Poland'],
+    ['Charlotte Hughes', 'UK'], ['Lukas Gruber', 'Austria'], ['Margaux Petit', 'France'],
+    ['Sofia Costa', 'Portugal'], ['Ruben Peeters', 'Belgium'], ['Aino Virtanen', 'Finland'],
+    ['Felix Wagner', 'Germany'], ['Chloé Martin', 'France'], ['James Taylor', 'UK'],
+    ['Elena Moreno', 'Spain'], ['Noah Meier', 'Switzerland'], ['Ingrid Berg', 'Norway'],
+];
+
+const BACKLOG_CHANNELS = ['Email', 'Web', 'Phone', 'Chat', 'Email', 'Web', 'Phone'];
+const BACKLOG_PRIORITIES = ['Medium', 'Low', 'Medium', 'High', 'Low'];
+const BACKLOG_STATUSES = ['New', 'Working', 'New', 'On Hold', 'Escalated', 'Working'];
+const BACKLOG_SIZE = 60;
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function buildBacklog() {
+    const cases = [];
+    let minutes = 8 * 60 + 55; // 08:55 today, counting back
+    let date = OPENED_DATE;
+    for (let i = 0; i < BACKLOG_SIZE; i++) {
+        if (minutes < 0) {
+            minutes += 24 * 60;
+            date = '21/10/2026';
+        }
+        const [contact, country] = BACKLOG_CONTACTS[i % BACKLOG_CONTACTS.length];
+        cases.push(queueCase({
+            number: String(5218686 - i * 7).padStart(8, '0'),
+            subject: BACKLOG_SUBJECTS[i % BACKLOG_SUBJECTS.length],
+            contact,
+            country,
+            channel: BACKLOG_CHANNELS[i % BACKLOG_CHANNELS.length],
+            priority: BACKLOG_PRIORITIES[i % BACKLOG_PRIORITIES.length],
+            status: BACKLOG_STATUSES[i % BACKLOG_STATUSES.length],
+            time: `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`,
+            date,
+        }));
+        minutes -= 6 + ((i * 5) % 11); // irregular 6-16 minute gaps
+    }
+    return cases;
+}
+
+export const QUEUE_CASES = [
+    inCluster({ number: '05218734', subject: 'Checkout keeps timing out when I pay for my heat pump order', contact: 'Olivia Bennett', country: 'UK', channel: 'Web', priority: 'High', time: '09:14' }),
+    queueCase({ number: '05218731', subject: 'Installer has not confirmed my thermostat fitting date', contact: 'Thomas Müller', country: 'Germany', channel: 'Email', priority: 'Medium', time: '09:13' }),
+    inCluster({ number: '05218729', subject: 'Zahlungsseite lädt endlos, dann Fehler', contact: 'Jonas Weber', country: 'Germany', channel: 'Chat', priority: 'High', time: '09:12' }),
+    inCluster({ number: '05218726', subject: 'Order failed at payment, was my card charged?', contact: 'Camille Laurent', country: 'France', channel: 'Web', priority: 'High', time: '09:11' }),
+    queueCase({ number: '05218722', subject: 'Home battery delivered with damaged packaging', contact: 'Sophie Janssen', country: 'Belgium', channel: 'Email', priority: 'Medium', time: '09:10' }),
+    inCluster({ number: '05218719', subject: 'Timeout when placing order for smart thermostat', contact: 'Lucía García', country: 'Spain', channel: 'Web', priority: 'High', time: '09:09' }),
+    inCluster({ number: '05218715', subject: 'Cannot complete purchase, payment page times out', contact: 'Daan de Vries', country: 'Netherlands', channel: 'Phone', priority: 'High', time: '09:07' }),
+    queueCase({ number: '05218712', subject: 'Refund for returned radiator valves not received', contact: 'Erik Lindqvist', country: 'Sweden', channel: 'Email', priority: 'Medium', time: '09:06' }),
+    inCluster({ number: '05218708', subject: 'Checkout stuck on "Processing payment"', contact: 'Siobhan Murphy', country: 'Ireland', channel: 'Chat', priority: 'High', time: '09:05' }),
+    inCluster({ number: '05218705', subject: 'Payment step timed out twice, basket still full', contact: 'Marco Rossi', country: 'Italy', channel: 'Web', priority: 'Medium', time: '09:04' }),
+    queueCase({ number: '05218701', subject: 'Change delivery address on order HH-4471920', contact: 'Hannah Novak', country: 'Austria', channel: 'Web', priority: 'Low', time: '09:03' }),
+    inCluster({ number: '05218698', subject: 'Checkout timeout in the Halden app', contact: 'Zofia Nowak', country: 'Poland', channel: 'Web', priority: 'High', time: '09:02' }),
+    queueCase({ number: '05218690', subject: 'Password reset email not arriving', contact: 'Ines Carvalho', country: 'Portugal', channel: 'Email', priority: 'Low', time: '08:58' }),
+    ...buildBacklog(),
+];

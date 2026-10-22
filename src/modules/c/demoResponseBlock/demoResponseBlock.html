@@ -1,0 +1,16 @@
+<template lwc:render-mode="light">
+  <template if:true={divider}>
+    <hr class="block__divider" />
+  </template>
+  <div class="block">
+    <template if:true={inlineHeading}>
+      <p class="block__inline">
+        <span class="block__inline-heading">{heading}</span> {body}
+      </p>
+    </template>
+    <template if:false={inlineHeading}>
+      <h3 class="block__heading">{heading}</h3>
+      <p class={bodyClass}>{body}</p>
+    </template>
+  </div>
+</template>

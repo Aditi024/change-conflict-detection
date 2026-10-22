@@ -1,0 +1,32 @@
+<template lwc:render-mode="light">
+    <lightning-layout class="global-shell" multiple-rows>
+        <lightning-layout-item size="12" padding="none">
+            <ui-global-header
+                color-mode={colorMode}
+                slds-version={sldsVersion}
+                vertical-nav={verticalNav}
+                persona-name={personaName}
+                persona-initials={personaInitials}
+                show-ask={showAsk}
+                search-placeholder={searchPlaceholder}
+                onpanelselect={handlePanelSelect}
+                onask={handleAsk}>
+            </ui-global-header>
+        </lightning-layout-item>
+        <lightning-layout-item size="12" padding="none">
+            <ui-global-navigation
+                variant={currentAppVariant}
+                current-page={currentPage}
+                nav-items={navItems}
+                app-items={appItems}
+                pages-in-current-app={pagesInCurrentApp}
+                hide-waffle={hideWaffle}
+                workspace-tabs={workspaceTabs}
+                onnavigate={handleNavigate}
+                onappswitch={handleAppSwitch}
+                onworkspacetabselect={handleWorkspaceTabSelect}
+                onworkspacetabclose={handleWorkspaceTabClose}>
+            </ui-global-navigation>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

@@ -1,0 +1,40 @@
+@import "../demoShared/demoShared.css";
+
+:host {
+  display: block;
+  animation: block-in 0.4s ease both;
+}
+
+.block { margin-top: var(--slds-g-spacing-4); }
+
+.block__heading {
+  margin: 0 0 var(--slds-g-spacing-1);
+  font-size: var(--slds-g-font-scale-1);
+  font-weight: 700;
+  color: var(--slds-g-color-on-surface-3);
+}
+.block__body_pre {
+  white-space: pre-wrap;
+}
+
+.block__body,
+.block__inline {
+  margin: 0;
+  font-size: var(--slds-g-font-scale-base);
+  line-height: 1.55;
+  color: var(--slds-g-color-on-surface-2);
+}
+.block__inline-heading {
+  font-weight: 700;
+  color: var(--slds-g-color-on-surface-3);
+}
+.block__divider {
+  border: none;
+  border-top: 1px solid var(--slds-g-color-neutral-base-90);
+  margin: var(--slds-g-spacing-5) 0 0;
+}
+
+@keyframes block-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

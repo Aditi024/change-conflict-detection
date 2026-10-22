@@ -1,0 +1,42 @@
+.c-incident-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-4, 1rem);
+    padding-block-end: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-incident-form__legend {
+    margin: 0;
+    text-align: right;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-incident-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+/* Full-bleed band: the negative inline margin cancels the modal body's spacing-4 padding. */
+.c-incident-form__section_shaded {
+    margin-inline: calc(-1 * var(--slds-g-spacing-4, 1rem));
+    padding: var(--slds-g-spacing-4, 1rem);
+    background-color: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+
+.c-incident-form__heading {
+    margin: 0;
+    padding-block-end: var(--slds-g-spacing-2, 0.5rem);
+    border-block-end: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+    font-size: var(--slds-g-font-scale-2, 1rem);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    line-height: var(--slds-g-font-lineheight-3, 1.375);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+
+.c-incident-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--slds-g-spacing-4, 1rem);
+}

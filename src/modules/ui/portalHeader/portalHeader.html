@@ -1,0 +1,37 @@
+<template lwc:render-mode="light">
+    <header class="c-portal-header">
+        <a class="c-portal-header__brand" href="/" data-page="portalHome" onclick={handleNavItemClick} title="Apex Fiber home">
+            <span class="c-portal-header__logo" aria-hidden="true">
+                <lightning-icon icon-name="utility:world" size="xx-small" alternative-text="Apex Fiber"></lightning-icon>
+            </span>
+            <span class="c-portal-header__name">Apex Fiber</span>
+        </a>
+        <nav class="c-portal-header__nav" aria-label="Portal">
+            <ul class="c-portal-header__list">
+                <template for:each={navItemsWithActive} for:item="item">
+                    <li key={item.page}>
+                        <a
+                            href={item.href}
+                            class={item.linkClass}
+                            title={item.label}
+                            aria-current={item.ariaCurrent}
+                            data-page={item.page}
+                            onclick={handleNavItemClick}>
+                            {item.label}
+                        </a>
+                    </li>
+                </template>
+            </ul>
+        </nav>
+        <div class="c-portal-header__tools">
+            <lightning-button-icon
+                icon-name="utility:notification"
+                variant="bare"
+                alternative-text="Notifications"
+                title="Notifications">
+            </lightning-button-icon>
+            <span class="c-portal-header__user-name">{firstName}</span>
+            <span class="c-portal-header__avatar" title={customerName} aria-hidden="true">{customerInitials}</span>
+        </div>
+    </header>
+</template>

@@ -1,0 +1,89 @@
+/* Shared SLDS design tokens + helpers for the Coworker x IT Fulfiller demo.
+   Imported by every demo component via: @import 'c/demoShared';
+   Tokens map 1:1 to the Figma variables (SLDS global styling hooks). */
+
+:host {
+  /* Colors */
+  --slds-g-color-surface-1: #ffffff;
+  --slds-g-color-surface-2: #f3f3f3;
+  --slds-g-color-surface-container-1: #ffffff;
+  --slds-g-color-surface-container-2: #f3f3f3;
+  --slds-g-color-on-surface-1: #5c5c5c;
+  --slds-g-color-on-surface-2: #2e2e2e;
+  --slds-g-color-on-surface-3: #03234d;
+  --slds-g-color-border-1: #c9c9c9;
+  --slds-g-color-border-2: #5c5c5c;
+  --slds-g-color-accent-1: #066afe;
+  --slds-g-color-accent-2: #0250d9;
+  --slds-g-color-brand-base-40: #0250d9;
+  --slds-g-color-brand-base-95: #edf4ff;
+  --slds-g-color-icon-brand: #0176d3;
+  --slds-g-color-palette-purple-40: #7526e3;
+  --slds-g-color-palette-purple-60: #ad7bee;
+  --slds-g-color-palette-hot-orange-60: #ff5d2d;
+  --slds-g-color-neutral-base-50: #747474;
+  --slds-g-color-neutral-base-60: #939393;
+  --slds-g-color-neutral-base-90: #e5e5e5;
+  --slds-g-color-text-default: #181818;
+  --slds-g-color-info-container-1: #d8e6fe;
+  --slds-g-color-highlight-3: #fffae0;
+  --slds-g-color-electric-blue-15: #001e5b;
+
+  /* Spacing */
+  --slds-g-spacing-0: 0px;
+  --slds-g-spacing-1: 4px;
+  --slds-g-spacing-2: 8px;
+  --slds-g-spacing-3: 12px;
+  --slds-g-spacing-4: 16px;
+  --slds-g-spacing-5: 20px;
+  --slds-g-spacing-6: 24px;
+  --slds-g-spacing-8: 32px;
+
+  /* Radius */
+  --slds-g-radius-border-1: 4px;
+  --slds-g-radius-border-2: 8px;
+  --slds-g-radius-border-3: 12px;
+  --slds-g-radius-border-4: 20px;
+  --slds-g-radius-border-circle: 9999px;
+
+  /* Sizing */
+  --slds-g-sizing-header: 52px;
+  --slds-g-sizing-nav: 40px;
+
+  /* Type */
+  --slds-g-font-family-base: "SF Pro", "SF Pro Text", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --slds-g-font-scale-neg-2: 10px;
+  --slds-g-font-scale-neg-1: 12px;
+  --slds-g-font-scale-base: 13px;
+  --slds-g-font-scale-1: 14px;
+  --slds-g-font-scale-2: 16px;
+  --slds-g-font-scale-3: 20px;
+  --slds-g-font-scale-4: 24px;
+  --slds-g-font-scale-5: 28px;
+
+  /* Shadows */
+  --slds-g-shadow-1: 0 1.4px 1.5px rgba(0, 0, 0, 0.09),
+    0 0 1px rgba(0, 0, 0, 0.09);
+  --slds-g-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0 4px rgba(0, 0, 0, 0.09);
+  --slds-g-shadow-popup: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.demo-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.demo-link {
+  color: var(--slds-g-color-accent-2);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.demo-link:hover {
+  text-decoration: underline;
+}

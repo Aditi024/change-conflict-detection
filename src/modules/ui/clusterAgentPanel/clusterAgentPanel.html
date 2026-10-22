@@ -1,0 +1,93 @@
+<template lwc:render-mode="light">
+    <div class="c-agent">
+        <div class="c-agent__thread">
+            <div class="c-agent__row">
+                <lightning-icon
+                    icon-name="utility:agent_astro"
+                    size="small"
+                    alternative-text="Agentforce">
+                </lightning-icon>
+                <p class="c-agent__text">{intro}</p>
+            </div>
+
+            <section class="c-agent__card" aria-labelledby="cluster-card-title">
+                <header class="c-agent__card-header">
+                    <h3 id="cluster-card-title" class="c-agent__card-title">Emerging Cluster Detected</h3>
+                    <lightning-badge label="94% Confidence"></lightning-badge>
+                </header>
+                <dl class="c-agent__facts">
+                    <template for:each={facts} for:item="fact">
+                        <div key={fact.label} class="c-agent__fact">
+                            <dt>{fact.label}</dt>
+                            <dd>{fact.value}</dd>
+                        </div>
+                    </template>
+                    <div class="c-agent__fact">
+                        <dt>Suggested CIs</dt>
+                        <dd>
+                            <template for:each={suggestedCIs} for:item="ci">
+                                <p key={ci} class="c-agent__ci">{ci}</p>
+                            </template>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <p class="c-agent__text">Here's why I believe these cases are related:</p>
+            <ul class="c-agent__reasons">
+                <template for:each={reasons} for:item="reason">
+                    <li key={reason}>{reason}</li>
+                </template>
+            </ul>
+
+            <p class="c-agent__text">Supportive cases from this cluster:</p>
+            <ul class="c-agent__cases">
+                <template for:each={supportCases} for:item="item">
+                    <li key={item.number} class="c-agent__case">
+                        <a href="#" data-number={item.number} onclick={handleCaseClick}>{item.number}</a>
+                        <p class="c-agent__case-subject">{item.subject}</p>
+                        <p class="c-agent__case-meta">{item.meta}</p>
+                    </li>
+                </template>
+            </ul>
+
+            <p class="c-agent__text">Would you like to create a Major Incident for this cluster?</p>
+            <lightning-button-group>
+                <lightning-button label="Create Incident" onclick={handleCreate}></lightning-button>
+                <lightning-button label="Continue Monitoring" onclick={handleContinue}></lightning-button>
+            </lightning-button-group>
+
+            <template for:each={sentMessages} for:item="msg">
+                <p key={msg.id} class="c-agent__bubble">{msg.text}</p>
+            </template>
+        </div>
+
+        <div class="c-agent__composer">
+            <lightning-textarea
+                class="c-agent__input"
+                label="Message Agentforce"
+                variant="label-hidden"
+                placeholder="Describe your task or ask a question..."
+                value={draft}
+                onchange={handleDraftChange}
+                onkeydown={handleComposerKeydown}>
+            </lightning-textarea>
+            <div class="c-agent__composer-actions">
+                <lightning-button-icon
+                    icon-name="utility:add"
+                    variant="bare"
+                    alternative-text="Add attachment"
+                    title="Add attachment">
+                </lightning-button-icon>
+                <lightning-button-icon
+                    icon-name="utility:send"
+                    variant="bare"
+                    alternative-text="Send message"
+                    title="Send message"
+                    disabled={isSendDisabled}
+                    onclick={handleSend}>
+                </lightning-button-icon>
+            </div>
+        </div>
+    </div>
+</template>

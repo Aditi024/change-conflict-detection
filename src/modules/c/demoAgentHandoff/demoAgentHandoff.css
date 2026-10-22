@@ -1,0 +1,45 @@
+@import "../demoShared/demoShared.css";
+
+:host {
+  display: block;
+  animation: block-in 0.4s ease both;
+}
+
+.handoff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: var(--slds-g-spacing-3) 0;
+}
+.handoff__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--slds-g-spacing-2);
+  font-size: var(--slds-g-font-scale-base);
+  color: var(--slds-g-color-on-surface-1);
+}
+.handoff__icon { flex: 0 0 auto; display: inline-flex; margin-top: 1px; }
+.handoff__text { flex: 1; line-height: 1.4; }
+.handoff__spark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.handoff__spark--fade { opacity: 0; }
+.handoff__star { display: inline-flex; animation: hspark-pulse 1.4s ease-in-out infinite; }
+.handoff__star--2 { animation-delay: 0.2s; }
+.handoff__star--3 { animation-delay: 0.4s; }
+.handoff__star svg { display: block; }
+
+@keyframes hspark-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes block-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

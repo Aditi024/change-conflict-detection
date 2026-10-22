@@ -1,0 +1,61 @@
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+:root {
+    --c-demo-bar-height: 2.75rem;
+    --c-portal-header-height: 4.0625rem;
+}
+
+html.builder-active {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background-color: var(--slds-g-color-surface-2, #f3f3f3);
+}
+
+/* Keep Lightning toasts inside the app canvas, below presenter chrome. */
+.toast-container.top {
+    top: var(--c-demo-bar-height);
+}
+
+html[data-demo-app="portal"] .toast-container.top {
+    top: calc(var(--c-demo-bar-height) + var(--c-portal-header-height));
+}
+
+/* Global Header: Action Icons */
+.lightning-button-menu_custom .slds-button__icon {
+    fill: light-dark(var(--slds-g-color-palette-neutral-60), var(--slds-g-color-palette-neutral-40));
+}
+
+.lightning-button-menu_custom:hover .slds-button__icon {
+    fill: light-dark(var(--slds-g-color-palette-neutral-50), var(--slds-g-color-palette-neutral-30));
+}
+
+.lightning-button-menu_custom lightning-primitive-icon:nth-of-type(2) {
+    display: none;
+}
+
+.lightning-button-menu_custom .slds-button:first-child {
+    border-inline-end-width: var(--slds-g-border-width-1, 1px);
+}
+
+.lightning-button-menu_custom .slds-button_icon-container-more {
+    line-height: inherit;
+}
+
+/* Compact case-header actions: synthetic shadow ignores component ::part styles. */
+.c-record-head__actions button {
+    line-height: var(--slds-g-sizing-7, 1.5rem);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    padding-inline: var(--slds-g-spacing-3, 0.75rem);
+}

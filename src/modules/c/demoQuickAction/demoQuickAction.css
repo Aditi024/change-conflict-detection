@@ -1,0 +1,21 @@
+@import "../demoShared/demoShared.css";
+
+:host { display: block; }
+
+.qa {
+  margin: 0 0 var(--slds-g-spacing-3);
+  font-size: var(--slds-g-font-scale-base);
+  line-height: 1.5;
+  color: var(--slds-g-color-on-surface-2);
+}
+.qa__link {
+  color: var(--slds-g-color-accent-2);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.qa__link:hover { text-decoration: underline; }

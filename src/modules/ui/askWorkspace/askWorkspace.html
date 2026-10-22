@@ -1,0 +1,23 @@
+<template lwc:render-mode="light">
+    <div class="c-ask-workspace">
+        <c-demo-ask-home
+            lwc:if={isHome}
+            first-name={firstName}
+            placeholder={placeholder}
+            value={askHomeValue}
+            onprefill={handleAskHomePrefill}
+            onsend={handleAskHomeSend}>
+        </c-demo-ask-home>
+        <c-demo-ask-conversation
+            lwc:else
+            heading={heading}
+            turns={turns}
+            follow-up={followUp}
+            oncomposerclick={handleComposerClick}
+            onboltclick={handleBoltClick}
+            onsend={handleConversationSend}
+            onskillselect={handleSkillSelect}
+            onaction={handleAction}>
+        </c-demo-ask-conversation>
+    </div>
+</template>

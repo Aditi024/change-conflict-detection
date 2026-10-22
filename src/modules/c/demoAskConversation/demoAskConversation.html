@@ -1,0 +1,233 @@
+<template lwc:render-mode="light">
+  <div class="conv">
+    <c-demo-side-rail></c-demo-side-rail>
+
+    <div class="conv__main">
+      <div class="conv__scroll">
+        <template for:each={turns} for:item="turn">
+          <div class="turn" key={turn.id}>
+            <!-- User bubble -->
+            <div class="turn__user-row">
+              <div class="turn__user">
+                <template if:true={turn.hasChip}>
+                  {turn.user.prefix}
+                  <c-demo-skill-chip label={turn.user.chip}></c-demo-skill-chip>
+                  {turn.user.suffix}
+                </template>
+                <template if:false={turn.hasChip}>{turn.user.message}</template>
+              </div>
+            </div>
+
+            <!-- Intro line -->
+            <template if:true={turn.showIntro}>
+              <p class="turn__intro">{turn.intro}</p>
+            </template>
+
+            <!-- Thinking label + stars (removed once the summary/response appears) -->
+            <template if:true={turn.showThinking}>
+              <div class="turn__thinking-indicator">
+                <span class="ti__label">Thinking</span>
+                <span class="ti__spark ti__spark--1">
+                  <svg viewBox="0 0 16 16" width="13" height="13"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+                <span class="ti__spark ti__spark--2">
+                  <svg viewBox="0 0 16 16" width="11" height="11"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+                <span class="ti__spark ti__spark--3">
+                  <svg viewBox="0 0 16 16" width="11" height="11"><path fill="#9050e9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+              </div>
+            </template>
+
+            <!-- Agentforce steps + results (persist after summary) -->
+            <div class="turn__thinking">
+              <template for:each={turn.thinking} for:item="step">
+                <c-demo-thinking-step
+                  key={step.id}
+                  text={step.text}
+                  count={step.count}
+                  unit={step.unit}
+                  skill={step.skill}
+                  show-count={step.showCount}
+                  hide-spark={step.hideSpark}
+                  fade-spark={step.fadeSpark}
+                ></c-demo-thinking-step>
+              </template>
+            </div>
+
+            <!-- Transition spark before the agent handoff -->
+            <template if:true={turn.showHandoffSpark}>
+              <div class="turn__spark turn__spark--handoff">
+                <span class="ti__spark ti__spark--1">
+                  <svg viewBox="0 0 16 16" width="13" height="13"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+                <span class="ti__spark ti__spark--2">
+                  <svg viewBox="0 0 16 16" width="11" height="11"><path fill="#0250d9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+                <span class="ti__spark ti__spark--3">
+                  <svg viewBox="0 0 16 16" width="11" height="11"><path fill="#9050e9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                </span>
+              </div>
+            </template>
+
+            <!-- Agent handoff -->
+            <template if:true={turn.showHandoff}>
+              <c-demo-agent-handoff
+                text={turn.handoffText}
+                show-sparks={turn.showHandoffRowSparks}
+                fade-sparks={turn.fadeHandoffRowSparks}
+              ></c-demo-agent-handoff>
+            </template>
+
+            <!-- Response -->
+            <template if:true={turn.showResponse}>
+              <template if:true={turn.showResponseSpark}>
+                <div class="turn__spark">
+                  <span class="ti__spark ti__spark--1">
+                    <svg viewBox="0 0 16 16" width="12" height="12"><path fill="#7526e3" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                  </span>
+                  <span class="ti__spark ti__spark--2">
+                    <svg viewBox="0 0 16 16" width="12" height="12"><path fill="#9050e9" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                  </span>
+                  <span class="ti__spark ti__spark--3">
+                    <svg viewBox="0 0 16 16" width="12" height="12"><path fill="#ad7bee" d="M8 0l1.6 4.9L14.5 6 9.6 7.6 8 12.5 6.4 7.6 1.5 6l4.9-1.1z"/></svg>
+                  </span>
+                </div>
+              </template>
+
+              <!-- Incident record card (the exact record the user is asking about) -->
+              <template if:true={turn.recordCard}>
+                <div class="turn__record">
+                  <span class="turn__record-icon">
+                    <svg viewBox="19 19 62 62" width="24" height="24" fill="#fff" aria-hidden="true">
+                      <path d="M38 30h4a.9.9 0 0 0 1-1v-3h14v3a.9.9 0 0 0 1 1h4a.9.9 0 0 0 1-1v-3a6 6 0 0 0-6-6H43a6 6 0 0 0-6 6v3a.9.9 0 0 0 1 1zm12 33.3a2.2 2.2 0 1 0 2.2 2.3 2.2 2.2 0 0 0-2.2-2.3zM74 36H26a6 6 0 0 0-6 6v32a6 6 0 0 0 6 6h48a6 6 0 0 0 6-6V42a6 6 0 0 0-6-6zm-6.9 37.8H32.9c-1.9 0-2.9-2.4-1.9-4.1L48.2 42a2.1 2.1 0 0 1 3.7 0L69 69.7c1.1 1.7 0 4.1-1.9 4.1z"/>
+                      <rect width="4.5" height="11.2" x="47.8" y="50.6" rx=".8"/>
+                    </svg>
+                  </span>
+                  <div class="turn__record-text">
+                    <div class="turn__record-title">{turn.recordCard.number}</div>
+                    <div class="turn__record-sub">{turn.recordCard.subtitle}</div>
+                  </div>
+                </div>
+              </template>
+
+              <template for:each={turn.sections} for:item="section">
+                <c-demo-response-block
+                  key={section.id}
+                  heading={section.heading}
+                  body={section.body}
+                  inline-heading={section.inlineHeading}
+                  divider={section.divider}
+                  preformatted={section.preformatted}
+                ></c-demo-response-block>
+              </template>
+            </template>
+
+            <!-- Quick actions -->
+            <template if:true={turn.showQuickActions}>
+              <div class="turn__qa">
+                <div class="turn__qa-title">{turn.quickActionsTitle}</div>
+                <template for:each={turn.quickActions} for:item="qa">
+                  <c-demo-quick-action
+                    key={qa.id}
+                    text={qa.text}
+                    link={qa.link}
+                    onaction={handleAction}
+                  ></c-demo-quick-action>
+                </template>
+              </div>
+            </template>
+
+            <!-- Feedback -->
+            <template if:true={turn.showFeedback}>
+              <div class="turn__feedback">
+                <span title="Good response">
+                  <svg viewBox="0 0 520 520" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M105 210H55c-8 0-15 7-15 15v230c0 8 7 15 15 15h25a40 40 0 0 0 40-40V225c0-8-7-15-15-15zm335 10h-60a40 40 0 0 1-40-40V80a40 40 0 0 0-40-40h-25c-8 0-15 7-15 15v60c0 53-37 105-85 105-8 0-15 7-15 15v200c0 8 6 15 14 15 68 3 91 30 162 30 75 0 144-8 144-95V260a40 40 0 0 0-40-40z"/></svg>
+                </span>
+                <span title="Bad response">
+                  <svg viewBox="0 0 520 520" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M120 295V90a40 40 0 0 0-40-40H55c-8 0-15 7-15 15v230c0 8 7 15 15 15h50c8 0 15-7 15-15zm360-35V135c0-87-69-95-144-95-71 0-94 27-162 30-8 0-14 7-14 15v200c0 8 7 15 15 15 48 0 85 52 85 105v60c0 8 7 15 15 15h25a40 40 0 0 0 40-40V340a40 40 0 0 1 40-40h60a40 40 0 0 0 40-40z"/></svg>
+                </span>
+                <span title="Copy">
+                  <svg viewBox="0 0 52 52" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M44 2H18a4 4 0 0 0-4 4v2h24a4 4 0 0 1 4 4v28h2a4 4 0 0 0 4-4V6a4 4 0 0 0-4-4z"/><path fill="currentColor" d="M38 16a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v30a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4V16zm-18 7c0 .6-.4 1-1 1h-8c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h8c.6 0 1 .4 1 1v2zm8 16c0 .6-.4 1-1 1H11c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h16c.6 0 1 .4 1 1v2zm4-8c0 .6-.4 1-1 1H11c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h20c.6 0 1 .4 1 1v2z"/></svg>
+                </span>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <!-- Follow-up composer -->
+      <template if:true={followUp.visible}>
+        <div class="composer-wrap">
+          <template if:true={followUp.paletteOpen}>
+            <div class="composer-palette">
+              <c-demo-skill-palette onskillselect={handleSkillSelect}></c-demo-skill-palette>
+            </div>
+          </template>
+
+          <div class="composer" onclick={handleComposerClick}>
+            <div class="composer__text">
+              <template if:true={followUp.chip}>
+                <span class="composer__value">
+                  {followUp.value}
+                  <c-demo-skill-chip label={followUp.chip}></c-demo-skill-chip>
+                  {followUp.suffix}
+                </span>
+              </template>
+              <template if:false={followUp.chip}>
+                <template if:true={followUp.hasValue}>
+                  <span class="composer__value">{followUp.value}</span>
+                </template>
+                <template if:false={followUp.hasValue}>
+                  <span class="composer__placeholder">{followUp.placeholder}</span>
+                </template>
+              </template>
+            </div>
+            <div class="composer__bottom">
+              <img class="composer__bolt" onclick={handleBoltClick} src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAYAAADFeBvrAAAC7UlEQVR4AeyZW1bkIBCG29nY6J763fa996SzMuf/cpISCKS5JUGPcyjDtao+ikCH+XP5Yf9+gUYPaDRC1+v1NsunnmfLu3y45U7kCmge/CoFiB6np2d58Cq/ACOvYjp5QAxS11FA5IqXgHn3aiIFAxIMA5BIt3Gq5Ofm8jMguRxG5kN1L/f7/YmnhLIep6fQT88hF8hrUOFNMBPE/PynuiGSopRcSS6Q12mGMACVN0NtHU/OuEAnu9LHfCnQtAT7mG7S4q0mV1MpkDu2Nv+igW+SXdLRQB96F5Hd3sckkHaS1U8eTWky1GrLSW5k3HzO2Kw+SaCs0WWdiIy9g4pUS5T+pky7QLvMmGM4pj9W5wwpzxrQPGMYsFksV5ccYYe028Ox6VY35Q0ILRiQTD939HwKRX0A1qMoAZNcXrJBW43eqBMeULRHW+UmzKJ6hmI7z10dyc2pFCjXICBEmNlf/N58CopNAygk185KZynQSkFQUQwSjL84YFXLsDdQ6N/h5d5A2Z/KKVId6NxnfKp987tH/aLvUREQy0GGHiUM8f2PkH/Uf2qXg1kgU+eNP0VAG3piTcAA9XBjAEYKNiOi9qy0J9DiAMswCdUTBoNHAGEnCiUYolgbGcai25MaoNozIuZ4rM5zsLRQA1Rqw/orIrb0lGeGEWvvkTkUSA67EXHzauqTjga6KDJsz0SqNTrRb6IaoNb7OSKD9AlJoKUGKFAxVvEXaKB4RN/Bbx0hbTDcTHn/xVIDVHuw7hXcZ4Gxa076a4CmgYP9sV0zG6gRgKj2lqhLRwBNdwX6luI2qZtEaVRZDCTHmGkNHTMVA42J8eXVtwTSrhaeQbZqaoFKrphaf/t9Tb9yM4ztaqryUi2Qp+RBga9VDsAuIlscpGGEbIKrgLQxcJCZEhk5M7GLNi85bjiBMkUnEXFTy9Wxma+K0DJakUIZcjQYqwMYJnVxZ3o2AaFBUIScA5PL+aPkJrsrGPxpBkLJSPLjgP4DAAD//98K0mUAAAAGSURBVAMAOQ+1ePdxOIsAAAAASUVORK5CYII=" alt="Skills" width="18" height="18" />
+              <button class="composer__send" onclick={handleSend} title="Send">
+                <svg viewBox="0 0 16 16" width="15" height="15"><path fill="#939393" d="M1 8l14-6-6 14-2-6z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="composer__meta">
+            <span class="composer__connections">
+              Connections
+              <span class="composer__conns">
+                <span class="composer__conn composer__conn--1" title="Salesforce">
+                  <svg viewBox="0 0 273 191" width="12" height="12" aria-hidden="true">
+                    <path fill="#00A1E0" d="M113.6 41.8c8.8-9.2 21-14.9 34.6-14.9 18 0 33.8 10 42.2 24.9a58.1 58.1 0 0 1 23.7-5c32.4 0 58.7 26.5 58.7 59.2s-26.3 59.2-58.7 59.2c-4 0-7.8-.4-11.5-1.2a42.9 42.9 0 0 1-37.5 22c-6.6 0-12.9-1.5-18.5-4.2a49 49 0 0 1-45.5 30.7c-21.2 0-39.3-13.5-46.1-32.4a45.2 45.2 0 0 1-9.4 1c-25 0-45.2-20.4-45.2-45.6 0-16.9 9.1-31.6 22.6-39.6a52.4 52.4 0 0 1-4.3-20.8C71.3 33.9 94.8 10.7 123.6 10.7c16.9 0 32 8 41.6 20.4"/>
+                  </svg>
+                </span>
+                <span class="composer__conn composer__conn--2" title="Slack">
+                  <svg viewBox="0 0 122.8 122.8" width="12" height="12" aria-hidden="true">
+                    <path fill="#E01E5A" d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9z"/>
+                    <path fill="#E01E5A" d="M32.3 77.6c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"/>
+                    <path fill="#36C5F0" d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2z"/>
+                    <path fill="#36C5F0" d="M45.2 32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z"/>
+                    <path fill="#2EB67D" d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2z"/>
+                    <path fill="#2EB67D" d="M90.5 45.2c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"/>
+                    <path fill="#ECB22E" d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9z"/>
+                    <path fill="#ECB22E" d="M77.6 90.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z"/>
+                  </svg>
+                </span>
+                <span class="composer__conn composer__conn--3" title="Data Cloud">
+                  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <path fill="#032D60" d="M17.4 9.3a5.6 5.6 0 0 0-10.6-1.6A4.6 4.6 0 0 0 7 16.8h9.9a3.9 3.9 0 0 0 .5-7.5z"/>
+                    <ellipse cx="12" cy="18.6" rx="6" ry="1.9" fill="none" stroke="#0D9DDA" stroke-width="1.3"/>
+                    <ellipse cx="12" cy="21" rx="6" ry="1.9" fill="none" stroke="#0D9DDA" stroke-width="1.3"/>
+                  </svg>
+                </span>
+                <span class="composer__conn-plus">+2</span>
+              </span>
+              <a class="demo-link" href="javascript:void(0)">3 more available</a>
+            </span>
+            <span class="composer__disclaimer">Generative AI can produce inaccurate responses. Review responses carefully.</span>
+            <a class="demo-link composer__share" href="javascript:void(0)">Share feedback</a>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>

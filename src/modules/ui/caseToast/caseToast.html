@@ -1,0 +1,27 @@
+<template lwc:render-mode="light">
+    <div
+        class="slds-notify slds-notify_toast slds-theme_success c-case-toast"
+        role="status"
+        lwc:if={visible}>
+        <span class="slds-assistive-text">success</span>
+        <lightning-icon
+            class="slds-m-right_small"
+            icon-name="utility:success"
+            size="small"
+            alternative-text="Success">
+        </lightning-icon>
+        <div class="slds-notify__content">
+            <h2 class="slds-text-heading_small">Case submitted</h2>
+            <p class="c-case-toast__message">{message}</p>
+        </div>
+        <div class="slds-notify__close">
+            <lightning-button-icon
+                icon-name="utility:close"
+                variant="bare"
+                alternative-text="Close"
+                title="Close"
+                onclick={handleClose}>
+            </lightning-button-icon>
+        </div>
+    </div>
+</template>

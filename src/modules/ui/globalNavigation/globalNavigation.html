@@ -1,0 +1,151 @@
+<template lwc:render-mode="light">
+    <div class={contextBarClass}>
+        <div class="slds-context-bar__primary">
+            <div
+                class={waffleDropdownTriggerClass}
+                role="presentation">
+                <div class="slds-context-bar__icon-action" lwc:if={showWaffle}>
+                    <lightning-dynamic-icon
+                        type="waffle"
+                        alternative-text="Application launcher"
+                        onclick={handleWaffleOpen}>
+                    </lightning-dynamic-icon>
+                </div>
+                <div
+                    class="slds-dropdown slds-dropdown_left"
+                    role="menu"
+                    aria-label="App Launcher"
+                    lwc:if={isWaffleMenuOpen}
+                    onkeydown={handleWaffleMenuKeydown}>
+                    <ul class="slds-dropdown__list" role="group">
+                        <template for:each={appItemsWithCurrent} for:item="item">
+                            <li key={item.id} class="slds-dropdown__item" role="presentation">
+                                <a
+                                    href={item.href}
+                                    role="menuitem"
+                                    tabindex="-1"
+                                    aria-current={item.ariaCurrent}
+                                    data-value={item.id}
+                                    onclick={handleWaffleMenuItemClick}>
+                                    <span class="slds-truncate" title={item.label}>{item.label}</span>
+                                </a>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+                <span class="slds-context-bar__label-action slds-context-bar__app-name">
+                    <span class="slds-truncate" title={currentAppLabel}>{currentAppLabel}</span>
+                </span>
+            </div>
+
+            <template lwc:if={isConsole}>
+                <div class={objectSwitcherTabClass}>
+                    <button
+                        class="slds-context-bar__label-action"
+                        role="tab"
+                        aria-selected={mainTabAriaSelected}
+                        title={currentPageLabel}>
+                        <span class="slds-truncate" title={currentPageLabel}>{currentPageLabel}</span>
+                    </button>
+                </div>
+                <div class={objectSwitcherChevronClass} role="presentation">
+                    <lightning-button-icon
+                        class="slds-m-horizontal_xx-small"
+                        icon-name="utility:chevrondown"
+                        variant="container"
+                        alternative-text="Open object switcher menu"
+                        aria-haspopup="true"
+                        onclick={handleObjectSwitcherToggle}>
+                    </lightning-button-icon>
+                    <div
+                        class="slds-dropdown slds-dropdown_left"
+                        lwc:if={isObjectSwitcherOpen}
+                        onkeydown={handleObjectSwitcherKeydown}>
+                        <div
+                            class="slds-dropdown__list"
+                            role="menu"
+                            onprivateselect={handleObjectSwitcherSelect}>
+                            <template for:each={pagesInCurrentApp} for:item="item">
+                                <lightning-menu-item
+                                    key={item.page}
+                                    label={item.label}
+                                    value={item.page}>
+                                </lightning-menu-item>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <template lwc:if={isStandard}>
+            <nav class="slds-context-bar__secondary" role="navigation" aria-label="App navigation">
+                <ul class="slds-grid slds-container_fluid">
+                    <template for:each={navItemsWithActive} for:item="item">
+                        <li key={item.page} class={item.tabClass}>
+                            <a
+                                href={item.href}
+                                class="slds-context-bar__label-action"
+                                title={item.label}
+                                aria-current={item.ariaCurrent}
+                                data-page={item.page}
+                                onclick={handleNavItemClick}>
+                                <span class="slds-assistive-text" lwc:if={item.isActive}>Current Page:</span>
+                                <span class="slds-truncate" title={item.label}>{item.label}</span>
+                            </a>
+                        </li>
+                    </template>
+                </ul>
+            </nav>
+        </template>
+        <template lwc:elseif={isConsole}>
+            <div class="slds-context-bar__secondary">
+                <div class="slds-context-bar__vertical-divider"></div>
+                <ul class="slds-grid" role="tablist">
+                    <template for:each={workspaceTabItems} for:item="tab">
+                        <li key={tab.id} class={tab.itemClass} role="presentation" title={tab.label}>
+                            <a
+                                href="#"
+                                class="slds-context-bar__label-action slds-grid slds-grid_vertical-align-center"
+                                role="tab"
+                                title={tab.label}
+                                aria-selected={tab.selected}
+                                tabindex={tab.tabIndex}
+                                data-id={tab.id}
+                                onclick={handleWorkspaceTabClick}>
+                                <lightning-icon
+                                    class="slds-m-right_xx-small"
+                                    icon-name={tab.icon}
+                                    size="x-small"
+                                    alternative-text={tab.label}>
+                                </lightning-icon>
+                                <span class="slds-truncate" title={tab.label}>{tab.label}</span>
+                            </a>
+                            <div
+                                class="slds-context-bar__icon-action slds-context-bar__dropdown-trigger slds-dropdown-trigger slds-dropdown-trigger_click slds-p-left_none slds-p-right_none">
+                                <lightning-button-icon
+                                    icon-name="utility:chevrondown"
+                                    variant="bare"
+                                    size="small"
+                                    alternative-text={tab.actionsLabel}
+                                    title={tab.actionsLabel}>
+                                </lightning-button-icon>
+                            </div>
+                            <div class="slds-context-bar__icon-action slds-col_bump-left slds-p-left_none">
+                                <lightning-button-icon
+                                    icon-name="utility:close"
+                                    variant="bare"
+                                    size="small"
+                                    alternative-text={tab.closeLabel}
+                                    title={tab.closeLabel}
+                                    data-id={tab.id}
+                                    onclick={handleWorkspaceTabClose}>
+                                </lightning-button-icon>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+    </div>
+</template>

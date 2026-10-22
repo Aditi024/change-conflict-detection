@@ -1,0 +1,13 @@
+:host {
+    display: block;
+}
+
+.c-case-toast lightning-icon {
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+.c-case-toast__message {
+    margin: 0;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+}

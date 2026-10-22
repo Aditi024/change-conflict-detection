@@ -1,0 +1,111 @@
+<template lwc:render-mode="light">
+    <section class="c-graph" aria-label="Service graph">
+        <header class="c-graph__toolbar">
+            <lightning-button-group>
+                <lightning-button-icon
+                    icon-name="utility:zoomin"
+                    alternative-text="Zoom in"
+                    title="Zoom in"
+                    variant="border-filled"
+                    onclick={handleZoomIn}>
+                </lightning-button-icon>
+                <lightning-button-icon
+                    icon-name="utility:zoomout"
+                    alternative-text="Zoom out"
+                    title="Zoom out"
+                    variant="border-filled"
+                    onclick={handleZoomOut}>
+                </lightning-button-icon>
+            </lightning-button-group>
+            <div class="c-graph__toolbar-end">
+                <lightning-combobox
+                    label="View"
+                    variant="label-hidden"
+                    value={viewValue}
+                    options={viewOptions}
+                    onchange={handleViewChange}>
+                </lightning-combobox>
+                <lightning-button
+                    label="Download Layout"
+                    title="Download Layout"
+                    onclick={handleDownload}>
+                </lightning-button>
+                <lightning-button-icon
+                    icon-name="utility:chevrondown"
+                    alternative-text="More actions"
+                    title="More actions"
+                    variant="border-filled">
+                </lightning-button-icon>
+            </div>
+        </header>
+
+        <div
+            class="c-graph__stage"
+            role="application"
+            aria-label="Service graph canvas. Drag a configuration item to move it. Drag empty space to pan.">
+            <svg class="c-graph__marker-defs" aria-hidden="true"></svg>
+            <div class="c-graph__world">
+                <div class="c-graph__board">
+                    <svg class="c-graph__edges" aria-hidden="true">
+                        <template for:each={edgePaths} for:item="edge">
+                            <path
+                                key={edge.id}
+                                data-edge={edge.id}
+                                d={edge.d}
+                                class={edge.linkClass}></path>
+                        </template>
+                    </svg>
+                    <template for:each={nodes} for:item="node">
+                        <article key={node.id} class={node.nodeClass} data-node={node.id}>
+                            <div class="c-graph-node__badges" lwc:if={node.hasBadge}>
+                                <lightning-icon
+                                    lwc:if={node.incident}
+                                    icon-name="standard:incident"
+                                    size="xx-small"
+                                    alternative-text="Incident">
+                                </lightning-icon>
+                                <lightning-icon
+                                    lwc:if={node.warning}
+                                    icon-name="utility:warning"
+                                    size="xx-small"
+                                    alternative-text="Warning">
+                                </lightning-icon>
+                            </div>
+                            <div class={node.iconClass}>
+                                <lightning-icon
+                                    icon-name={node.icon}
+                                    size="x-small"
+                                    variant="inverse"
+                                    alternative-text={node.typeLabel}>
+                                </lightning-icon>
+                            </div>
+                            <div class="c-graph-node__copy">
+                                <p class="c-graph-node__type">{node.typeLabel}</p>
+                                <p class="c-graph-node__name">{node.name}</p>
+                            </div>
+                            <lightning-button-icon
+                                class="c-graph-node__menu"
+                                icon-name="utility:threedots_vertical"
+                                alternative-text="Node actions"
+                                title="Node actions"
+                                variant="bare"
+                                size="small">
+                            </lightning-button-icon>
+                        </article>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <footer class="c-graph__footer">
+            <span class="c-graph__legend">
+                <span class="c-graph__swatch"></span>
+                Depends On
+            </span>
+            <span class="c-graph__legend">
+                <span class="c-graph__swatch c-graph__swatch_critical"></span>
+                Critical Dependency
+            </span>
+        </footer>
+    </section>
+</template>
