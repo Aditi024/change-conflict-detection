@@ -55,6 +55,16 @@ export const PERSONAS = {
         initials: 'CB',
         role: 'CSR · Service Console',
         appId: 'service',
+        path: '/service/cases',
+    },
+    raj: {
+        id: 'raj',
+        name: 'Raj',
+        firstName: 'Raj',
+        initials: 'R',
+        role: 'Major Incident Manager · Service Console',
+        appId: 'service',
+        path: '/service/major-incident',
     },
     sandeep: {
         id: 'sandeep',
@@ -71,7 +81,7 @@ export const SCENARIOS = [
         id: 'clustering',
         label: 'R266 · Case Clustering',
         description: 'Emerging cluster to Major Incident',
-        personaIds: ['maya'],
+        personaIds: ['maya', 'raj'],
     },
     {
         id: 'reactive',
@@ -87,7 +97,11 @@ export const SCENARIOS = [
     },
 ];
 
-export function personaForApp(appId) {
+/** Persona for an app; a scenario that has its own persona in that app (e.g. Raj in R266) wins. */
+export function personaForApp(appId, scenarioId) {
+    const scenario = SCENARIOS.find((item) => item.id === scenarioId);
+    const scoped = scenario?.personaIds.map((id) => PERSONAS[id]).find((p) => p.appId === appId);
+    if (scoped) return scoped;
     if (appId === 'csm') return PERSONAS.maya;
     if (appId === 'service') return PERSONAS.chris;
     if (appId === 'itsm') return PERSONAS.sandeep;

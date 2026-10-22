@@ -132,3 +132,63 @@ export const QUEUE_CASES = [
     queueCase({ number: '05218690', subject: 'Password reset email not arriving', contact: 'Ines Carvalho', country: 'Portugal', channel: 'Email', priority: 'Low', time: '08:58' }),
     ...buildBacklog(),
 ];
+
+export const CLUSTER_CASES = QUEUE_CASES.filter((c) => c.clusterId === CLUSTER.id);
+
+export const MAJOR_INCIDENT_MANAGER = 'Raj';
+
+/** Defaults for the Major Incident Maya proposes; her New Incident form can override the editable fields. */
+const INCIDENT_DEFAULTS = {
+    number: 'INC-00004217',
+    subject: `${CLUSTER.region} Checkout Outage — Cluster of ${CLUSTER.caseCount} Related Cases`,
+    description:
+        `Multiple customers reporting checkout timeouts at the payment step across the ${CLUSTER.region} region. ` +
+        `Affected CI: ${CLUSTER.suggestedCIs[0]}. ${CLUSTER.caseCount} cases detected within a ` +
+        `${CLUSTER.windowMinutes}-minute window with 94% clustering confidence.`,
+    impact: '1-High',
+    urgency: 'High',
+    majorIncident: true,
+    reportedMethod: 'AI Detection — Agentforce',
+    detected: 'Today · 9:14 AM',
+    category: 'Application',
+    subCategory: 'Checkout & Payments',
+    proposedBy: 'Maya',
+    proposedAt: 'Today · 9:16 AM',
+    swarmChannel: '#inc-4217-eu-checkout',
+};
+
+// Session state shared by Maya's queue (propose) and Raj's console (accept).
+const incidentListeners = new Set();
+const incidentState = { accepted: false, fields: {} };
+
+function emitIncident() {
+    const snapshot = getClusterIncident();
+    incidentListeners.forEach((listener) => listener(snapshot));
+}
+
+export function getClusterIncident() {
+    return {
+        ...INCIDENT_DEFAULTS,
+        ...incidentState.fields,
+        accepted: incidentState.accepted,
+    };
+}
+
+export function subscribeClusterIncident(listener) {
+    incidentListeners.add(listener);
+    return () => incidentListeners.delete(listener);
+}
+
+export function proposeClusterIncident({ subject, description, impact, urgency, category, subCategory } = {}) {
+    incidentState.fields = { subject, description, impact, urgency, category, subCategory };
+    // Drop empty values so the defaults still show.
+    Object.keys(incidentState.fields).forEach((key) => {
+        if (!incidentState.fields[key]) delete incidentState.fields[key];
+    });
+    emitIncident();
+}
+
+export function acceptClusterIncident() {
+    incidentState.accepted = true;
+    emitIncident();
+}

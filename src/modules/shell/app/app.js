@@ -22,6 +22,7 @@ import PortalServices from 'page/portalServices';
 import CaseRecord from 'page/caseRecord';
 import IncidentRecord from 'page/incidentRecord';
 import CaseQueue from 'page/caseQueue';
+import MajorIncident from 'page/majorIncident';
 import {
     PERSONAS,
     SCENARIOS,
@@ -31,6 +32,7 @@ import {
     CUSTOMER,
     INCIDENT,
 } from 'data/demo';
+import { COMPANY, getClusterIncident } from 'data/cluster';
 
 /** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
@@ -46,6 +48,13 @@ const ROUTE_COMPONENTS = {
     'page-case-record': CaseRecord,
     'page-incident-record': IncidentRecord,
     'page-case-queue': CaseQueue,
+    'page-major-incident': MajorIncident,
+};
+
+/** Pages that belong to one demo story; landing on them switches the demo bar to it. */
+const ROUTE_SCENARIOS = {
+    'page-major-incident': 'clustering',
+    'page-case-record': 'reactive',
 };
 
 /** Derived from routes.config: component name → nav page id (includes navHighlight for child routes) */
@@ -120,7 +129,7 @@ export default class App extends LightningElement {
     }
 
     get currentPersona() {
-        return personaForApp(this._currentApp);
+        return personaForApp(this._currentApp, this.currentScenario);
     }
 
     get currentPersonaId() {
@@ -184,6 +193,18 @@ export default class App extends LightningElement {
         const askActive = this.askOpen && this._askActive;
         if (this._currentApp === 'csm') {
             return [{ id: 'queue', label: 'EMEA Customer Care', icon: 'standard:queue', active: true }];
+        }
+        if (this.currentPersonaId === 'raj') {
+            const incident = getClusterIncident();
+            return [
+                {
+                    id: 'incident',
+                    label: `${incident.number} · ${COMPANY.storefront} checkout`,
+                    icon: 'standard:incident',
+                    active: !askActive,
+                },
+                { id: 'queue', label: 'Incident Queue', icon: 'standard:queue', active: false },
+            ];
         }
         const recordTab =
             this._currentApp === 'itsm'
@@ -269,7 +290,7 @@ export default class App extends LightningElement {
         this._sldsVersion = activeSLDSVersion();
         setCurrentAppForLinks(this._currentApp);
         this._scenario = this._readStoredScenario() || scenarioForApp(this._currentApp);
-        const startPersona = personaForApp(this._currentApp);
+        const startPersona = personaForApp(this._currentApp, this._scenario);
         const startStory = SCENARIOS.find((item) => item.id === this._scenario);
         if (!startStory?.personaIds.includes(startPersona.id)) {
             this._setScenario(scenarioForApp(this._currentApp));
@@ -283,22 +304,31 @@ export default class App extends LightningElement {
                 persistAppId(newApp);
                 setCurrentAppForLinks(newApp);
                 this._resetAsk();
-                const persona = personaForApp(newApp);
+                const persona = personaForApp(newApp, this._scenario);
                 const keep = SCENARIOS.find((item) => item.id === this._scenario);
                 if (!keep?.personaIds.includes(persona.id)) {
                     this._setScenario(scenarioForApp(newApp));
                 }
+            }
+            const routeScenario = ROUTE_SCENARIOS[route?.component];
+            if (routeScenario && routeScenario !== this._scenario) {
+                this._setScenario(routeScenario);
             }
             this._syncDemoRoot();
         });
         this._syncDemoRoot();
     }
 
+    /** The Agentforce panel holds Maya's cluster alert, so it belongs to the queue only. */
     _openClusterPanelOnQueue(route) {
-        if (route?.component === 'page-case-queue' && !this._clusterPanelShown) {
-            this._clusterPanelShown = true;
-            this.selectedPanel = 'agentforce_panel';
-            this.isPanelOpen = true;
+        if (route?.component === 'page-case-queue') {
+            if (!this._clusterPanelShown) {
+                this._clusterPanelShown = true;
+                this.selectedPanel = 'agentforce_panel';
+                this.isPanelOpen = true;
+            }
+        } else if (this.selectedPanel === 'agentforce_panel') {
+            this.isPanelOpen = false;
         }
     }
 
@@ -416,7 +446,7 @@ export default class App extends LightningElement {
         const scenarioId = keep?.personaIds.includes(persona.id)
             ? this._scenario
             : scenarioForApp(persona.appId);
-        this._switchApp(persona.appId, scenarioId);
+        this._switchApp(persona.appId, scenarioId, persona.path);
     }
 
     handleScenarioSelect(event) {
@@ -424,7 +454,7 @@ export default class App extends LightningElement {
         const scenario = SCENARIOS.find((item) => item.id === scenarioId);
         if (!scenario) return;
         const next = PERSONAS[scenario.personaIds[0]];
-        if (next) this._switchApp(next.appId, scenarioId);
+        if (next) this._switchApp(next.appId, scenarioId, next.path);
     }
 
     _readStoredScenario() {
@@ -437,7 +467,7 @@ export default class App extends LightningElement {
         localStorage.setItem(STORAGE_KEY_SCENARIO, scenarioId);
     }
 
-    _switchApp(appId, scenarioId) {
+    _switchApp(appId, scenarioId, path) {
         const target = getAppById(appId);
         if (!target) return;
         this._currentApp = appId;
@@ -445,7 +475,7 @@ export default class App extends LightningElement {
         setCurrentAppForLinks(appId);
         this._setScenario(scenarioId || scenarioForApp(appId));
         this._resetAsk();
-        navigate(target.defaultPath);
+        navigate(path || target.defaultPath);
     }
 
     handleBuilderExit() {

@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import { CLUSTER, QUEUE_CASES } from 'data/cluster';
+import { CLUSTER, CLUSTER_CASES, proposeClusterIncident } from 'data/cluster';
 import ProposeIncidentModal from 'ui/proposeIncidentModal';
 
 export default class Panel extends LightningElement {
@@ -7,7 +7,7 @@ export default class Panel extends LightningElement {
     @api selectedPanel = 'agentforce_panel';
 
     cluster = CLUSTER;
-    clusterCases = QUEUE_CASES.filter((c) => c.clusterId === CLUSTER.id);
+    clusterCases = CLUSTER_CASES;
 
     get showAgentforcePanel() {
         return this.selectedPanel === 'agentforce_panel';
@@ -46,12 +46,15 @@ export default class Panel extends LightningElement {
     }
 
     async handleCreateIncident() {
-        await ProposeIncidentModal.open({
+        const incident = await ProposeIncidentModal.open({
             size: 'medium',
             label: 'New Incident',
             cluster: this.cluster,
             cases: this.clusterCases
         });
+        if (incident) {
+            proposeClusterIncident(incident);
+        }
     }
 
     handleClosePanel() {

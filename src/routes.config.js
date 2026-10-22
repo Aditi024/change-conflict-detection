@@ -62,6 +62,14 @@ export const routes = [
     app: 'portal',
   },
   {
+    path: '/major-incident',
+    component: 'page-major-incident',
+    title: 'INC-00004217',
+    navPage: 'serviceMajorIncident',
+    navLabel: 'Major Incidents',
+    app: 'service',
+  },
+  {
     path: '/cases',
     component: 'page-case-record',
     title: 'Case 00001024',

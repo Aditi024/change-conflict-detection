@@ -43,8 +43,8 @@ export const apps = [
     variant: 'console',
     icon: 'standard:service_console',
     pathPrefix: '/service',
-    defaultPath: '/service/cases',
-    pages: ['serviceCase'],
+    defaultPath: '/service/major-incident',
+    pages: ['serviceMajorIncident', 'serviceCase'],
   },
   {
     id: 'itsm',
