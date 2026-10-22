@@ -7,6 +7,7 @@ import {
     proposeClusterIncident,
     subscribeClusterIncident,
 } from 'data/cluster';
+import Toast from 'lightning/toast';
 import ProposeIncidentModal from 'ui/proposeIncidentModal';
 
 export default class Panel extends LightningElement {
@@ -74,6 +75,10 @@ export default class Panel extends LightningElement {
         });
         if (incident) {
             proposeClusterIncident(incident);
+            Toast.show({
+                label: `Incident "${getClusterIncident().number}" was created.`,
+                variant: 'success',
+            });
         }
     }
 

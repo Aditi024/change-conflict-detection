@@ -71,6 +71,35 @@ export default class ClusterAgentPanel extends LightningElement {
         }));
     }
 
+    get isProposed() {
+        return Boolean(this.incident?.proposed);
+    }
+
+    get confirmationText() {
+        const i = this.incident;
+        if (!i) return '';
+        return `Created ${i.number} and linked ${this.cases.length} cases as child cases.`;
+    }
+
+    get statusLabel() {
+        return this.incident?.accepted ? 'In Progress' : 'Proposed';
+    }
+
+    get statusBadgeClass() {
+        return '';
+    }
+
+    get proposedFacts() {
+        const i = this.incident;
+        if (!i) return [];
+        return [
+            { label: 'Subject', value: i.subject },
+            { label: 'Impact', value: i.impact },
+            { label: 'Child Cases', value: String(this.cases.length) },
+            { label: 'Incident Manager', value: i.accepted ? this.incidentManager : 'Unassigned' },
+        ];
+    }
+
     get supportCases() {
         return this.cases.slice(0, 3).map((c) => ({ number: c.number, subject: c.subject }));
     }
