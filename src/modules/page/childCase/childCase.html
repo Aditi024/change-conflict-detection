@@ -1,0 +1,113 @@
+<template lwc:render-mode="light">
+    <div class="c-child-page">
+        <div class={alertClass} role="status">
+            <lightning-icon
+                class="slds-m-right_x-small"
+                icon-name={alertIcon}
+                size="x-small"
+                variant="inverse"
+                alternative-text="Case status">
+            </lightning-icon>
+            <h2 class="c-child-alert__message">{alertText}</h2>
+        </div>
+
+        <div class="c-console">
+            <aside class="c-console__left" aria-label="Case context">
+                <article class="c-console-card">
+                    <header class="c-console-card__header">
+                        <lightning-icon icon-name="standard:case" size="small" alternative-text="Case"></lightning-icon>
+                        <h2 class="c-console-card__title">Case Details</h2>
+                    </header>
+                    <div class="c-console-card__grid">
+                        <template for:each={detailFields} for:item="field">
+                            <div key={field.label} class="c-field">
+                                <span class="c-field__label">{field.label}</span>
+                                <span class="c-field__value">{field.value}</span>
+                            </div>
+                        </template>
+                    </div>
+                </article>
+
+                <article class="c-console-card" lwc:if={linked}>
+                    <header class="c-console-card__header">
+                        <lightning-icon icon-name="standard:incident" size="small" alternative-text="Incident"></lightning-icon>
+                        <h2 class="c-console-card__title">Parent Incident</h2>
+                    </header>
+                    <div class="c-console-card__grid">
+                        <template for:each={incidentFields} for:item="field">
+                            <div key={field.label} class="c-field">
+                                <span class="c-field__label">{field.label}</span>
+                                <span class="c-field__value">{field.value}</span>
+                            </div>
+                        </template>
+                    </div>
+                </article>
+            </aside>
+
+            <div class="c-console__center">
+                <div class="c-record-head">
+                    <div class="c-record-head__identity">
+                        <lightning-icon icon-name="standard:case" size="medium" alternative-text="Case"></lightning-icon>
+                        <div>
+                            <p class="c-record-head__type">Case · {childCase.number}</p>
+                            <h1 class="c-record-head__title">{childCase.subject}</h1>
+                        </div>
+                    </div>
+                    <div class="c-record-head__actions">
+                        <lightning-button-group>
+                            <lightning-button label="Follow" variant="neutral"></lightning-button>
+                            <lightning-button label="Edit" variant="neutral"></lightning-button>
+                            <lightning-button label="Close Case" variant="neutral"></lightning-button>
+                        </lightning-button-group>
+                    </div>
+                </div>
+
+                <ol class="c-path" aria-label="Case progress">
+                    <template for:each={pathSteps} for:item="step">
+                        <li key={step.id} class={step.className}>
+                            <span>{step.label}</span>
+                        </li>
+                    </template>
+                </ol>
+
+                <section class="c-feed">
+                    <div class="c-feed__tabs" role="tablist" aria-label="Case workspace">
+                        <button class={feedTabClass} type="button" role="tab" data-tab="feed" onclick={handleTab}>Feed</button>
+                        <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
+                    </div>
+
+                    <div class="c-feed__body" lwc:if={isFeedTab}>
+                        <div class="c-composer">
+                            <lightning-input
+                                type="text"
+                                label="Reply to the customer"
+                                variant="label-hidden"
+                                placeholder="Reply to the customer...">
+                            </lightning-input>
+                            <lightning-button label="Send" variant="brand"></lightning-button>
+                        </div>
+                        <template for:each={feedItems} for:item="item">
+                            <article key={item.id} class="slds-media c-feed__item">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="c-feed__name">{item.name}</p>
+                                    <p class="c-feed__time">{item.time}</p>
+                                    <p class="c-feed__text">{item.body}</p>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+
+                    <div class="c-feed__body" lwc:if={isDetailsTab}>
+                        <lightning-input label="Subject" value={childCase.subject} read-only></lightning-input>
+                        <lightning-textarea class="slds-m-top_small" label="Description" value={childCase.description} read-only></lightning-textarea>
+                        <lightning-input class="slds-m-top_small" type="email" label="Contact Email" value={childCase.email} read-only></lightning-input>
+                        <lightning-input class="slds-m-top_small" label="Parent Incident" value={parentIncident} read-only></lightning-input>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</template>

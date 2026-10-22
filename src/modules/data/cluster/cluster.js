@@ -26,6 +26,14 @@ export const CLUSTER = {
     suggestedCIs: ['Checkout API · halden.eu', 'Payment Gateway · EU-West'],
     firstSeen: '09:02',
     lastSeen: '09:14',
+    confidence: 94,
+    // The four clustering signals from R266 Flow 2, each with its own match score (they average to the 94%).
+    signals: [
+        { id: 'description', label: 'Description', score: 96, detail: 'Same symptom, written in 5 languages' },
+        { id: 'cis', label: 'Affected CIs', score: 93, detail: 'Checkout API and Payment Gateway' },
+        { id: 'geography', label: 'Geography', score: 91, detail: '8 countries, all in EMEA' },
+        { id: 'time', label: 'Time of arrival', score: 97, detail: '8 cases in 12 minutes' },
+    ],
 };
 
 const OPENED_DATE = '22/10/2026';
@@ -144,7 +152,7 @@ const INCIDENT_DEFAULTS = {
     description:
         `Multiple customers reporting checkout timeouts at the payment step across the ${CLUSTER.region} region. ` +
         `Affected CI: ${CLUSTER.suggestedCIs[0]}. ${CLUSTER.caseCount} cases detected within a ` +
-        `${CLUSTER.windowMinutes}-minute window with 94% clustering confidence.`,
+        `${CLUSTER.windowMinutes}-minute window with ${CLUSTER.confidence}% clustering confidence.`,
     impact: '1-High',
     urgency: 'High',
     majorIncident: true,
@@ -159,7 +167,7 @@ const INCIDENT_DEFAULTS = {
 
 // Session state shared by Maya's queue (propose) and Raj's console (accept).
 const incidentListeners = new Set();
-const incidentState = { accepted: false, fields: {} };
+const incidentState = { proposed: false, accepted: false, fields: {} };
 
 function emitIncident() {
     const snapshot = getClusterIncident();
@@ -170,6 +178,7 @@ export function getClusterIncident() {
     return {
         ...INCIDENT_DEFAULTS,
         ...incidentState.fields,
+        proposed: incidentState.proposed,
         accepted: incidentState.accepted,
     };
 }
@@ -185,10 +194,49 @@ export function proposeClusterIncident({ subject, description, impact, urgency, 
     Object.keys(incidentState.fields).forEach((key) => {
         if (!incidentState.fields[key]) delete incidentState.fields[key];
     });
+    incidentState.proposed = true;
     emitIncident();
 }
 
 export function acceptClusterIncident() {
+    incidentState.proposed = true;
     incidentState.accepted = true;
     emitIncident();
 }
+
+/** Queue cases with the Parent Incident field filled in once the cluster's incident is proposed. */
+export function withParentIncident(cases, incident = getClusterIncident()) {
+    return cases.map((c) => ({
+        ...c,
+        parentIncident: incident.proposed && c.clusterId === CLUSTER.id ? incident.number : '',
+    }));
+}
+
+export const CS_AGENT = 'Lena Hoffmann';
+
+/** Olivia's case: the child case Lena works and the case Olivia sees in the Halden portal. */
+export const CHILD_CASE = {
+    ...CLUSTER_CASES[0],
+    email: 'olivia.bennett@example.co.uk',
+    order: 'HH-4472518 · Air-source heat pump',
+    description:
+        'I have tried to pay for my heat pump order three times this morning and the payment page times out ' +
+        'every time. Has my card been charged?',
+};
+
+/** Self-service topics on the Halden Home portal. */
+export const HELP_TOPICS = [
+    { id: 'delivery', label: 'Track my delivery', icon: 'utility:truck' },
+    { id: 'returns', label: 'Returns and refunds', icon: 'utility:undo' },
+    { id: 'payments', label: 'Payments and billing', icon: 'utility:moneybag' },
+    { id: 'installation', label: 'Installation visits', icon: 'utility:event' },
+];
+
+/** The customer update Raj's acceptance sends to every child case's contact (R264 broadcast). */
+export const INCIDENT_BROADCAST = {
+    title: `Checkout issue on ${COMPANY.storefront}`,
+    body:
+        'Some customers in Europe cannot complete payment at checkout. Our engineers are working on a fix, ' +
+        'and orders that timed out were not charged. Next update by 10:00 AM.',
+    sentAt: 'Just now',
+};

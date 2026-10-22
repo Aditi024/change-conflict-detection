@@ -42,11 +42,22 @@
                     <header class="c-console-card__header">
                         <lightning-icon icon-name="standard:bot" size="small" alternative-text="Agentforce"></lightning-icon>
                         <h2 class="c-console-card__title">Agentforce Grouping</h2>
-                        <lightning-badge class="c-console-card__badge" label="94% Confidence"></lightning-badge>
+                        <lightning-badge class="c-console-card__badge" label={confidenceLabel}></lightning-badge>
                     </header>
-                    <ul class="c-evidence__list">
-                        <template for:each={reasons} for:item="reason">
-                            <li key={reason}>{reason}</li>
+                    <p class="c-evidence__label">Match by signal</p>
+                    <ul class="c-signals">
+                        <template for:each={signals} for:item="signal">
+                            <li key={signal.id} class="c-signal">
+                                <span class="c-signal__label">{signal.label}</span>
+                                <span class="c-signal__score">{signal.scoreLabel}</span>
+                                <lightning-progress-bar
+                                    class="c-signal__bar"
+                                    value={signal.score}
+                                    size="x-small"
+                                    aria-label={signal.ariaLabel}>
+                                </lightning-progress-bar>
+                                <span class="c-signal__detail">{signal.detail}</span>
+                            </li>
                         </template>
                     </ul>
                     <p class="c-evidence__label">Suggested configuration items</p>
@@ -134,7 +145,7 @@
                 <section class="c-feed">
                     <div class="c-feed__tabs" role="tablist" aria-label="Incident workspace">
                         <button class={feedTabClass} type="button" role="tab" data-tab="feed" onclick={handleTab}>Feed</button>
-                        <button class={casesTabClass} type="button" role="tab" data-tab="cases" onclick={handleTab}>{linkedCasesLabel}</button>
+                        <button class={casesTabClass} type="button" role="tab" data-tab="cases" onclick={handleTab}>{childCasesLabel}</button>
                         <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
                     </div>
 
@@ -163,6 +174,7 @@
                     </div>
 
                     <div class="c-feed__body" lwc:if={isCasesTab}>
+                        <p class="slds-text-color_weak slds-m-bottom_small">{childCasesNote}</p>
                         <lightning-datatable
                             key-field="id"
                             data={cases}

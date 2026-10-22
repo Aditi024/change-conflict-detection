@@ -23,6 +23,9 @@ import CaseRecord from 'page/caseRecord';
 import IncidentRecord from 'page/incidentRecord';
 import CaseQueue from 'page/caseQueue';
 import MajorIncident from 'page/majorIncident';
+import ChildCase from 'page/childCase';
+import HaldenHome from 'page/haldenHome';
+import HaldenHelp from 'page/haldenHelp';
 import {
     PERSONAS,
     SCENARIOS,
@@ -32,7 +35,7 @@ import {
     CUSTOMER,
     INCIDENT,
 } from 'data/demo';
-import { COMPANY, getClusterIncident } from 'data/cluster';
+import { CHILD_CASE, COMPANY, getClusterIncident } from 'data/cluster';
 
 /** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
@@ -49,11 +52,17 @@ const ROUTE_COMPONENTS = {
     'page-incident-record': IncidentRecord,
     'page-case-queue': CaseQueue,
     'page-major-incident': MajorIncident,
+    'page-child-case': ChildCase,
+    'page-halden-home': HaldenHome,
+    'page-halden-help': HaldenHelp,
 };
 
 /** Pages that belong to one demo story; landing on them switches the demo bar to it. */
 const ROUTE_SCENARIOS = {
     'page-major-incident': 'clustering',
+    'page-child-case': 'clustering',
+    'page-halden-home': 'clustering',
+    'page-halden-help': 'clustering',
     'page-case-record': 'reactive',
 };
 
@@ -128,8 +137,25 @@ export default class App extends LightningElement {
         return !this.isBuilderApp;
     }
 
+    /** A story can have two personas in one app (Maya and Lena), so the persona whose page is open wins. */
     get currentPersona() {
-        return personaForApp(this._currentApp, this.currentScenario);
+        const app = getAppById(this._currentApp);
+        const routePath = this.route ? `${app?.pathPrefix ?? ''}${this.route.path === '/' ? '' : this.route.path}` : '';
+        const story = SCENARIOS.find((item) => item.id === this.currentScenario);
+        const onPage = story?.personaIds
+            .map((id) => PERSONAS[id])
+            .find((p) => p.appId === this._currentApp && p.path === routePath);
+        return onPage || personaForApp(this._currentApp, this.currentScenario);
+    }
+
+    get isApexPortal() {
+        return this._currentApp === 'portal';
+    }
+
+    get portalBrand() {
+        return this._currentApp === 'halden'
+            ? { name: COMPANY.name, icon: 'utility:home', homePage: 'haldenHome' }
+            : { name: 'Apex Fiber', icon: 'utility:world', homePage: 'portalHome' };
     }
 
     get currentPersonaId() {
@@ -192,7 +218,12 @@ export default class App extends LightningElement {
     get workspaceTabs() {
         const askActive = this.askOpen && this._askActive;
         if (this._currentApp === 'csm') {
-            return [{ id: 'queue', label: 'EMEA Customer Care', icon: 'standard:queue', active: true }];
+            const queueTab = { id: 'queue', label: COMPANY.queue, icon: 'standard:queue', active: true };
+            if (this.currentPersonaId !== 'lena') return [queueTab];
+            return [
+                { id: 'case', label: `${CHILD_CASE.number} · ${CHILD_CASE.contact}`, icon: 'standard:case', active: true },
+                { ...queueTab, active: false },
+            ];
         }
         if (this.currentPersonaId === 'raj') {
             const incident = getClusterIncident();
@@ -321,9 +352,11 @@ export default class App extends LightningElement {
 
     /** The Agentforce panel holds Maya's cluster alert, so it belongs to the queue only. */
     _openClusterPanelOnQueue(route) {
-        if (route?.component === 'page-case-queue') {
-            if (!this._clusterPanelShown) {
-                this._clusterPanelShown = true;
+        const component = route?.component;
+        const entering = component !== this._lastComponent;
+        this._lastComponent = component;
+        if (component === 'page-case-queue') {
+            if (entering) {
                 this.selectedPanel = 'agentforce_panel';
                 this.isPanelOpen = true;
             }

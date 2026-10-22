@@ -1,0 +1,37 @@
+<template lwc:render-mode="light">
+    <article class="c-halden-request">
+        <header class="c-halden-request__header">
+            <div>
+                <p class="c-halden-request__eyebrow">Your support request · {reference}</p>
+                <h2 class="c-halden-request__title">{subject}</h2>
+                <p class="c-halden-request__meta">{openedLabel}</p>
+            </div>
+            <lightning-badge class={statusClass} label={statusLabel}></lightning-badge>
+        </header>
+
+        <section class="c-halden-request__latest" aria-label="Latest update">
+            <p class="c-halden-request__label">Latest update</p>
+            <p class="c-halden-request__text">{latestUpdate.body}</p>
+            <p class="c-halden-request__meta">{latestUpdate.time}</p>
+        </section>
+
+        <section lwc:if={compact} class="c-halden-request__footer">
+            <lightning-button label="View request" variant="base" onclick={handleOpen}></lightning-button>
+        </section>
+        <section lwc:else aria-label="Request history">
+            <p class="c-halden-request__label">Request history</p>
+            <ol class="c-halden-request__history">
+                <template for:each={history} for:item="event">
+                    <li key={event.id} class={event.className}>
+                        <span class="c-halden-request__dot" aria-hidden="true"></span>
+                        <div>
+                            <p class="c-halden-request__event-title">{event.title}</p>
+                            <p class="c-halden-request__meta">{event.time}</p>
+                            <p class="c-halden-request__text">{event.body}</p>
+                        </div>
+                    </li>
+                </template>
+            </ol>
+        </section>
+    </article>
+</template>

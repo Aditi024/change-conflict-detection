@@ -17,11 +17,15 @@
                         <a href="#portal-main" class="slds-assistive-text">Skip to main content</a>
                         <div class="portal-stage">
                             <ui-portal-header
+                                brand-name={portalBrand.name}
+                                brand-icon={portalBrand.icon}
+                                home-page={portalBrand.homePage}
+                                customer-name={currentPersonaName}
                                 current-page={currentNavPage}
                                 nav-items={navItems}
                                 onnavigate={handleNavNavigate}>
                             </ui-portal-header>
-                            <div class="portal-toast-slot">
+                            <div class="portal-toast-slot" lwc:if={isApexPortal}>
                                 <ui-case-toast></ui-case-toast>
                             </div>
                             <main id="portal-main" class="portal-main">
@@ -35,7 +39,7 @@
                                 <a href="#contact">Contact Us</a>
                             </footer>
                         </div>
-                        <ui-help-agent></ui-help-agent>
+                        <ui-help-agent lwc:if={isApexPortal}></ui-help-agent>
                     </div>
                 </template>
                 <template lwc:else>

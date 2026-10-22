@@ -4,6 +4,8 @@ import { LightningElement, api } from 'lwc';
  * Agentforce panel conversation that surfaces an emerging case cluster.
  * Replaces the queue banner card: the nudge now arrives as an Agentforce message.
  *
+ * Shows a confirmation once the cluster's incident is proposed (incident.proposed).
+ *
  * Events: createincident, continuemonitoring, opencase (detail: { number }).
  */
 export default class ClusterAgentPanel extends LightningElement {
@@ -11,6 +13,20 @@ export default class ClusterAgentPanel extends LightningElement {
 
     @api cluster;
     @api cases = [];
+    @api incidentManager = 'Raj';
+
+    @api
+    get incident() {
+        return this._incident;
+    }
+    set incident(value) {
+        if (value?.proposed && !this._incident?.proposed) {
+            this._scrollToEnd = true;
+        }
+        this._incident = value;
+    }
+
+    _incident;
 
     draft = '';
     sentMessages = [];
@@ -30,42 +46,33 @@ export default class ClusterAgentPanel extends LightningElement {
 
     get intro() {
         const c = this.cluster;
-        return c
-            ? `I've detected an emerging cluster of ${c.caseCount} similar cases that may indicate a Major Incident.`
-            : '';
+        return c ? `${c.caseCount} similar cases in ${c.windowMinutes} minutes may be a Major Incident.` : '';
     }
 
     get facts() {
         const c = this.cluster;
         if (!c) return [];
         return [
-            { label: 'Primary Symptom', value: c.symptom },
-            { label: 'Affected Region', value: c.region },
-            { label: 'Time Window', value: `Last ${c.windowMinutes} minutes` },
+            { label: 'Symptom', value: 'Checkout timeout at payment' },
+            { label: 'Region', value: `${c.region} · ${c.countries.length} countries` },
+            { label: 'Likely CIs', value: c.suggestedCIs.map((ci) => ci.split(' · ')[0]).join(', ') },
         ];
     }
 
-    get suggestedCIs() {
-        return this.cluster?.suggestedCIs ?? [];
+    get confidenceLabel() {
+        return `${this.cluster?.confidence ?? 0}% Confidence`;
     }
 
-    get reasons() {
-        const c = this.cluster;
-        if (!c) return [];
-        return [
-            'Similar case descriptions across languages',
-            'Same suggested Configuration Items',
-            `Spread across ${c.countries.length} countries in ${c.region}`,
-            `Cases arrived within a tight ${c.windowMinutes}-minute window`,
-        ];
+    get signals() {
+        return (this.cluster?.signals ?? []).map((signal) => ({
+            ...signal,
+            scoreLabel: `${signal.score}%`,
+            ariaLabel: `${signal.label} match ${signal.score}%`,
+        }));
     }
 
     get supportCases() {
-        return this.cases.slice(0, 3).map((c) => ({
-            number: c.number,
-            subject: c.subject,
-            meta: `${c.contact} · ${c.opened.split(', ')[1]}`,
-        }));
+        return this.cases.slice(0, 3).map((c) => ({ number: c.number, subject: c.subject }));
     }
 
     handleDraftChange(event) {

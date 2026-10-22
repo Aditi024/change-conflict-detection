@@ -8,7 +8,7 @@ export default class DemoBar extends LightningElement {
     @api persona = 'ankit';
 
     get storyGroups() {
-        return SCENARIOS.map((item, index) => {
+        return SCENARIOS.filter((item) => !item.hidden).map((item, index) => {
             const selected = item.id === this.scenario;
             return {
                 id: item.id,

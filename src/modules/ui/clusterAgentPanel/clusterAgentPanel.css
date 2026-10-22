@@ -38,15 +38,33 @@ ui-cluster-agent-panel {
     flex-shrink: 0;
     border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
     border-radius: var(--slds-g-radius-border-3, 0.75rem);
-    padding: var(--slds-g-spacing-2, 0.5rem);
+    padding: var(--slds-g-spacing-3, 0.75rem);
     background-color: var(--slds-g-color-surface-1, #ffffff);
+}
+
+/* Publisher pattern: one border on the container, so the textarea drops its own border and focus ring. */
+.c-agent__composer:focus-within {
+    border-color: var(--slds-g-color-border-accent-1, #0176d3);
+}
+
+.c-agent__input {
+    --slds-c-textarea-color-border: transparent;
+    --slds-c-textarea-shadow: none;
+    --slds-c-textarea-shadow-focus: none;
+    --slds-c-textarea-color-background: transparent;
+    --slds-c-textarea-color-background-focus: transparent;
+    /* The container supplies the padding, so the text lines up with the action icons below. */
+    --slds-c-textarea-spacing-block-start: 0;
+    --slds-c-textarea-spacing-block-end: 0;
+    --slds-c-textarea-spacing-inline-start: 0;
+    --slds-c-textarea-spacing-inline-end: 0;
 }
 
 .c-agent__composer-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: var(--slds-g-spacing-1, 0.25rem);
+    padding-top: var(--slds-g-spacing-2, 0.5rem);
 }
 
 .c-agent__row {
@@ -61,8 +79,7 @@ ui-cluster-agent-panel {
     color: var(--slds-g-color-on-surface-2, #2e2e2e);
 }
 
-.c-agent__card,
-.c-agent__case {
+.c-agent__card {
     background-color: var(--slds-g-color-surface-container-1, #f3f3f3);
     border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
     border-radius: var(--slds-g-radius-border-3, 0.75rem);
@@ -86,69 +103,79 @@ ui-cluster-agent-panel {
 }
 
 .c-agent__facts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--slds-g-spacing-1, 0.25rem);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
     margin: 0;
     font-size: var(--slds-g-font-size-base, 0.8125rem);
     line-height: var(--slds-g-font-lineheight-4, 1.5);
 }
 
-.c-agent__fact {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--slds-g-spacing-3, 0.75rem);
-}
-
-.c-agent__fact dt {
-    flex-shrink: 0;
-    white-space: nowrap;
+.c-agent__facts dt {
     color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }
 
-.c-agent__fact dd {
+.c-agent__facts dd {
     margin: 0;
     color: var(--slds-g-color-on-surface-2, #2e2e2e);
-    text-align: right;
-    font-weight: var(--slds-g-font-weight-6, 600);
 }
 
-.c-agent__ci {
-    margin: 0;
+.c-agent__label {
+    margin: 0 0 var(--slds-g-spacing-1, 0.25rem);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }
 
-.c-agent__reasons {
-    margin: 0;
-    padding-left: var(--slds-g-spacing-5, 1.5rem);
-    list-style: disc;
-    font-size: var(--slds-g-font-size-base, 0.8125rem);
-    line-height: var(--slds-g-font-lineheight-4, 1.5);
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-}
-
-.c-agent__cases {
+.c-agent__signals {
     display: flex;
     flex-direction: column;
     gap: var(--slds-g-spacing-2, 0.5rem);
     margin: 0;
     padding: 0;
     list-style: none;
-}
-
-.c-agent__case {
-    background-color: var(--slds-g-color-surface-1, #ffffff);
     font-size: var(--slds-g-font-size-base, 0.8125rem);
     line-height: var(--slds-g-font-lineheight-4, 1.5);
 }
 
-.c-agent__case-subject {
-    margin: 0;
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-    font-weight: var(--slds-g-font-weight-6, 600);
+.c-agent__signal {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--slds-g-spacing-2, 0.5rem);
 }
 
-.c-agent__case-meta {
-    margin: 0;
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+.c-agent__signal-label {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+.c-agent__signal-score {
     color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-agent__signal-bar {
+    grid-column: 1 / -1;
+}
+
+.c-agent__cases {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-4, 1.5);
+}
+
+.c-agent__case {
+    display: flex;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    min-width: 0;
+}
+
+.c-agent__case a {
+    flex-shrink: 0;
+}
+
+.c-agent__case-subject {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
 }

@@ -29,6 +29,15 @@ export const apps = [
     pages: ['csmQueue'],
   },
   {
+    id: 'halden',
+    label: 'Halden Home Support',
+    variant: 'portal',
+    icon: 'utility:home',
+    pathPrefix: '/halden',
+    defaultPath: '/halden',
+    pages: ['haldenHome', 'haldenHelp'],
+  },
+  {
     id: 'portal',
     label: 'Apex Fiber Portal',
     variant: 'portal',

@@ -66,6 +66,24 @@ export const PERSONAS = {
         appId: 'service',
         path: '/service/major-incident',
     },
+    lena: {
+        id: 'lena',
+        name: 'Lena Hoffmann',
+        firstName: 'Lena',
+        initials: 'LH',
+        role: 'CS Agent, EMEA Customer Care · Halden Home',
+        appId: 'csm',
+        path: '/csm/case',
+    },
+    olivia: {
+        id: 'olivia',
+        name: 'Olivia Bennett',
+        firstName: 'Olivia',
+        initials: 'OB',
+        role: 'Customer · Halden Home',
+        appId: 'halden',
+        path: '/halden',
+    },
     sandeep: {
         id: 'sandeep',
         name: 'Sandeep Kumar',
@@ -81,19 +99,22 @@ export const SCENARIOS = [
         id: 'clustering',
         label: 'R266 · Case Clustering',
         description: 'Emerging cluster to Major Incident',
-        personaIds: ['maya', 'raj'],
+        personaIds: ['maya', 'raj', 'lena', 'olivia'],
     },
     {
         id: 'reactive',
         label: 'Part 1 · Reactive',
         description: 'Case-to-incident flow',
         personaIds: ['ankit', 'chris'],
+        // Earlier demo stories stay routable but are hidden from the presenter bar.
+        hidden: true,
     },
     {
         id: 'proactive',
         label: 'Part 2 - IT specialist - Proactive',
         description: 'Incident-to-customer flow',
         personaIds: ['sandeep'],
+        hidden: true,
     },
 ];
 
@@ -105,11 +126,12 @@ export function personaForApp(appId, scenarioId) {
     if (appId === 'csm') return PERSONAS.maya;
     if (appId === 'service') return PERSONAS.chris;
     if (appId === 'itsm') return PERSONAS.sandeep;
+    if (appId === 'halden') return PERSONAS.olivia;
     return PERSONAS.ankit;
 }
 
 export function scenarioForApp(appId) {
-    if (appId === 'csm') return 'clustering';
+    if (appId === 'csm' || appId === 'halden') return 'clustering';
     return appId === 'itsm' ? 'proactive' : 'reactive';
 }
 

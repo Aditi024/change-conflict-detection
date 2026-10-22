@@ -1,0 +1,17 @@
+<template lwc:render-mode="light">
+    <section class="c-halden-topics" aria-labelledby="halden-topics-title">
+        <h2 id="halden-topics-title" class="c-halden-topics__title">Popular help topics</h2>
+        <ul class="c-halden-topics__grid">
+            <template for:each={topics} for:item="topic">
+                <li key={topic.id}>
+                    <button class="c-halden-topics__tile" type="button" onclick={handleOpen}>
+                        <span class="c-halden-topics__icon">
+                            <lightning-icon icon-name={topic.icon} size="small" alternative-text=""></lightning-icon>
+                        </span>
+                        <span class="c-halden-topics__label">{topic.label}</span>
+                    </button>
+                </li>
+            </template>
+        </ul>
+    </section>
+</template>

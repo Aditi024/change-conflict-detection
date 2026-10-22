@@ -6,17 +6,21 @@ export default class PortalHeader extends LightningElement {
 
     @api currentPage;
     @api navItems = [];
+    @api brandName = 'Apex Fiber';
+    @api brandIcon = 'utility:world';
+    @api homePage = 'portalHome';
+    @api customerName = CUSTOMER.name;
 
-    get firstName() {
-        return CUSTOMER.firstName;
+    get brandTitle() {
+        return `${this.brandName} home`;
     }
 
-    get customerName() {
-        return CUSTOMER.name;
+    get firstName() {
+        return this.customerName.split(' ')[0];
     }
 
     get customerInitials() {
-        return CUSTOMER.name
+        return this.customerName
             .split(' ')
             .map((part) => part[0])
             .join('')

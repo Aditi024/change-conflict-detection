@@ -1,5 +1,12 @@
 import { LightningElement, api } from 'lwc';
-import { CLUSTER, CLUSTER_CASES, proposeClusterIncident } from 'data/cluster';
+import {
+    CLUSTER,
+    CLUSTER_CASES,
+    MAJOR_INCIDENT_MANAGER,
+    getClusterIncident,
+    proposeClusterIncident,
+    subscribeClusterIncident,
+} from 'data/cluster';
 import ProposeIncidentModal from 'ui/proposeIncidentModal';
 
 export default class Panel extends LightningElement {
@@ -8,6 +15,19 @@ export default class Panel extends LightningElement {
 
     cluster = CLUSTER;
     clusterCases = CLUSTER_CASES;
+    incidentManager = MAJOR_INCIDENT_MANAGER;
+    incident = getClusterIncident();
+    _unsub;
+
+    connectedCallback() {
+        this._unsub = subscribeClusterIncident((incident) => {
+            this.incident = incident;
+        });
+    }
+
+    disconnectedCallback() {
+        this._unsub?.();
+    }
 
     get showAgentforcePanel() {
         return this.selectedPanel === 'agentforce_panel';

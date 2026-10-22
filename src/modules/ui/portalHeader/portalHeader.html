@@ -1,10 +1,10 @@
 <template lwc:render-mode="light">
     <header class="c-portal-header">
-        <a class="c-portal-header__brand" href="/" data-page="portalHome" onclick={handleNavItemClick} title="Apex Fiber home">
+        <a class="c-portal-header__brand" href="/" data-page={homePage} onclick={handleNavItemClick} title={brandTitle}>
             <span class="c-portal-header__logo" aria-hidden="true">
-                <lightning-icon icon-name="utility:world" size="xx-small" alternative-text="Apex Fiber"></lightning-icon>
+                <lightning-icon icon-name={brandIcon} size="xx-small" alternative-text={brandName}></lightning-icon>
             </span>
-            <span class="c-portal-header__name">Apex Fiber</span>
+            <span class="c-portal-header__name">{brandName}</span>
         </a>
         <nav class="c-portal-header__nav" aria-label="Portal">
             <ul class="c-portal-header__list">

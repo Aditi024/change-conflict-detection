@@ -12,16 +12,11 @@ import {
 const CASE_COLUMNS = [
     { label: 'Case Number', fieldName: 'number', initialWidth: 110 },
     { label: 'Subject', fieldName: 'subject', initialWidth: 260, wrapText: true },
+    { label: 'Relationship', fieldName: 'relationship', initialWidth: 120 },
+    { label: 'Status', fieldName: 'status', initialWidth: 90 },
     { label: 'Contact', fieldName: 'contact', initialWidth: 140 },
     { label: 'Country', fieldName: 'country', initialWidth: 100 },
     { label: 'Opened', fieldName: 'opened', initialWidth: 140 },
-];
-
-const GROUPING_REASONS = [
-    'Same symptom: checkout times out at the payment step',
-    `Same region: ${CLUSTER.countries.length} ${CLUSTER.region} countries`,
-    `Tight window: ${CLUSTER.caseCount} cases between ${CLUSTER.firstSeen} and ${CLUSTER.lastSeen}`,
-    'Different channels (web, chat, phone), so not one customer re-filing',
 ];
 
 /**
@@ -34,8 +29,7 @@ export default class MajorIncident extends LightningElement {
     incident = getClusterIncident();
     activeTab = 'feed';
     caseColumns = CASE_COLUMNS;
-    cases = CLUSTER_CASES;
-    reasons = GROUPING_REASONS;
+    cases = CLUSTER_CASES.map((c) => ({ ...c, relationship: 'Child Case' }));
     suggestedCIs = CLUSTER.suggestedCIs;
     _unsub;
 
@@ -47,6 +41,18 @@ export default class MajorIncident extends LightningElement {
 
     disconnectedCallback() {
         this._unsub?.();
+    }
+
+    get confidenceLabel() {
+        return `${CLUSTER.confidence}% Confidence`;
+    }
+
+    get signals() {
+        return CLUSTER.signals.map((signal) => ({
+            ...signal,
+            scoreLabel: `${signal.score}%`,
+            ariaLabel: `${signal.label} match ${signal.score}%`,
+        }));
     }
 
     get accepted() {
@@ -61,14 +67,21 @@ export default class MajorIncident extends LightningElement {
         return this.cases.length;
     }
 
-    get linkedCasesLabel() {
-        return `Linked Cases (${this.caseCount})`;
+    get childCasesLabel() {
+        return `Child Cases (${this.caseCount})`;
+    }
+
+    get childCasesNote() {
+        return (
+            `These ${this.caseCount} cases are children of ${this.incident.number}. ` +
+            'Status updates on this incident post to every child case.'
+        );
     }
 
     get proposalText() {
         return (
             `Proposed by ${this.incident.proposedBy}, Customer Care Manager, from Agentforce cluster ${CLUSTER.id}: ` +
-            `${this.caseCount} linked cases, 94% confidence. Review and accept to start the swarm.`
+            `${this.caseCount} child cases, ${CLUSTER.confidence}% confidence. Review and accept to start the swarm.`
         );
     }
 
@@ -94,6 +107,7 @@ export default class MajorIncident extends LightningElement {
             { label: 'Sub Category', value: i.subCategory },
             { label: 'Incident Manager', value: this.accepted ? MAJOR_INCIDENT_MANAGER : 'Unassigned' },
             { label: 'Proposed By', value: i.proposedBy },
+            { label: 'Child Cases', value: String(this.caseCount) },
         ];
     }
 
@@ -138,7 +152,7 @@ export default class MajorIncident extends LightningElement {
                 id: 'proposed',
                 title: `Proposed by ${i.proposedBy}`,
                 time: i.proposedAt,
-                description: `Created from the ${COMPANY.queue} queue with all cases linked.`,
+                description: `Created from the ${COMPANY.queue} queue with ${this.caseCount} child cases.`,
             },
         ];
         if (this.accepted) {
@@ -160,7 +174,7 @@ export default class MajorIncident extends LightningElement {
                 name: i.proposedBy,
                 time: i.proposedAt,
                 icon: 'standard:user',
-                body: `Proposed this Major Incident from the ${COMPANY.queue} queue. ${this.caseCount} cases are linked.`,
+                body: `Proposed this Major Incident from the ${COMPANY.queue} queue. All ${this.caseCount} cluster cases are linked as child cases.`,
             },
             {
                 id: 'summary',

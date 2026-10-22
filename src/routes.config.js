@@ -23,6 +23,28 @@ export const routes = [
     app: 'csm',
   },
   {
+    path: '/case',
+    component: 'page-child-case',
+    title: 'Case 05218734',
+    app: 'csm',
+  },
+  {
+    path: '/',
+    component: 'page-halden-home',
+    title: 'Halden Home Support',
+    navPage: 'haldenHome',
+    navLabel: 'Home',
+    app: 'halden',
+  },
+  {
+    path: '/help',
+    component: 'page-halden-help',
+    title: 'Help Centre',
+    navPage: 'haldenHelp',
+    navLabel: 'Help',
+    app: 'halden',
+  },
+  {
     path: '/',
     component: 'page-portal-home',
     title: 'Apex Fiber Portal',

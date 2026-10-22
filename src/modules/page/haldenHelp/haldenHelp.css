@@ -1,0 +1,39 @@
+.c-shop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-6, 1.5rem);
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: var(--slds-g-spacing-6, 1.5rem) var(--slds-g-spacing-6, 1.5rem) var(--slds-g-spacing-10, 4rem);
+}
+
+/* The service notice renders nothing until the incident is accepted; keep it out of the flex gap. */
+.c-shop > :empty {
+    display: none;
+}
+
+.c-shop__hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    padding: var(--slds-g-spacing-8, 2rem);
+    border-radius: var(--slds-g-radius-border-4, 1.25rem);
+    background-color: var(--slds-g-color-accent-container-1, #0b5cab);
+    color: var(--slds-g-color-on-accent-1, #ffffff);
+}
+
+.c-shop__title {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-6, 2rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+}
+
+.c-shop__subtitle {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-2, 1rem);
+}
+
+.c-shop__search {
+    max-width: 36rem;
+    --slds-c-input-radius-border: var(--slds-g-radius-border-pill, 15rem);
+}

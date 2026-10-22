@@ -12,6 +12,8 @@
             lwc:if={showAgentforcePanel}
             cluster={cluster}
             cases={clusterCases}
+            incident={incident}
+            incident-manager={incidentManager}
             oncreateincident={handleCreateIncident} oncontinuemonitoring={handleClosePanel}>
         </ui-cluster-agent-panel>
         <template lwc:else>{panelContent}</template>
