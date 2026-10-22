@@ -135,18 +135,20 @@ ui-cluster-agent-panel {
 }
 
 /* Conversation turns: avatar on the left, content beside it (Agentforce panel pattern). */
+/* The opening text sits beside the avatar; cards and actions below it use the full panel width. */
 .c-agent__turn {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     gap: var(--slds-g-spacing-3, 0.75rem);
 }
 
 .c-agent__turn-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-    gap: var(--slds-g-spacing-3, 0.75rem);
+    display: contents;
+}
+
+.c-agent__turn-body > :not(:first-child) {
+    grid-column: 1 / -1;
 }
 
 .c-agent__avatar {
@@ -168,7 +170,8 @@ ui-cluster-agent-panel {
     background-color: var(--slds-g-color-palette-teal-50, #0b827c);
 }
 
-.c-agent__turn > .c-agent__text {
+.c-agent__turn > .c-agent__text,
+.c-agent__turn-body > .c-agent__text:first-child {
     padding-top: var(--slds-g-spacing-1, 0.25rem);
 }
 
@@ -231,6 +234,7 @@ ui-cluster-agent-panel {
 
 .c-agent__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--slds-g-spacing-2, 0.5rem);
@@ -244,6 +248,7 @@ ui-cluster-agent-panel {
 
 .c-agent__feedback {
     display: flex;
+    gap: var(--slds-g-spacing-3, 0.75rem);
     margin-inline-start: auto;
     --slds-c-icon-color-foreground-default: var(--slds-g-color-accent-1, #0b5cab);
 }
