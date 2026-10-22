@@ -19,23 +19,21 @@ ui-cluster-agent-panel {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    gap: var(--slds-g-spacing-3, 0.75rem);
+    gap: var(--slds-g-spacing-5, 1.5rem);
 }
 
-.c-agent__bubble {
-    align-self: flex-end;
-    margin-inline-start: var(--slds-g-spacing-8, 3rem);
-    margin-block: 0;
-    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-3, 0.75rem);
-    border-radius: var(--slds-g-radius-border-3, 0.75rem);
-    background-color: var(--slds-g-color-accent-container-1, #0176d3);
-    color: var(--slds-g-color-on-accent-1, #ffffff);
-    font-size: var(--slds-g-font-size-base, 0.8125rem);
-    line-height: var(--slds-g-font-lineheight-4, 1.5);
+
+.c-agent__footer {
+    flex-shrink: 0;
+}
+
+.c-agent__disclaimer {
+    margin: var(--slds-g-spacing-1, 0.25rem) 0 0;
+    font-size: var(--slds-g-font-scale-neg-2, 0.625rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }
 
 .c-agent__composer {
-    flex-shrink: 0;
     border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
     border-radius: var(--slds-g-radius-border-3, 0.75rem);
     padding: var(--slds-g-spacing-3, 0.75rem);
@@ -67,10 +65,6 @@ ui-cluster-agent-panel {
     padding-top: var(--slds-g-spacing-2, 0.5rem);
 }
 
-.c-agent__row {
-    display: flex;
-    gap: var(--slds-g-spacing-2, 0.5rem);
-}
 
 .c-agent__text {
     margin: 0;
@@ -79,52 +73,12 @@ ui-cluster-agent-panel {
     color: var(--slds-g-color-on-surface-2, #2e2e2e);
 }
 
-.c-agent__card {
-    background-color: var(--slds-g-color-surface-container-1, #f3f3f3);
-    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
-    border-radius: var(--slds-g-radius-border-3, 0.75rem);
-    padding: var(--slds-g-spacing-3, 0.75rem);
-}
 
-.c-agent__card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--slds-g-spacing-2, 0.5rem);
-    margin-bottom: var(--slds-g-spacing-2, 0.5rem);
-}
 
-.c-agent__card-title {
-    margin: 0;
-    font-size: var(--slds-g-font-scale-1, 0.875rem);
-    font-weight: var(--slds-g-font-weight-6, 600);
-    line-height: var(--slds-g-font-lineheight-3, 1.375);
-    color: var(--slds-g-color-on-surface-3, #03234d);
-}
 
-.c-agent__facts {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
-    margin: 0;
-    font-size: var(--slds-g-font-size-base, 0.8125rem);
-    line-height: var(--slds-g-font-lineheight-4, 1.5);
-}
 
-.c-agent__facts dt {
-    color: var(--slds-g-color-on-surface-1, #5c5c5c);
-}
 
-.c-agent__facts dd {
-    margin: 0;
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-}
 
-.c-agent__label {
-    margin: 0 0 var(--slds-g-spacing-1, 0.25rem);
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
-    color: var(--slds-g-color-on-surface-1, #5c5c5c);
-}
 
 .c-agent__signals {
     display: flex;
@@ -178,4 +132,118 @@ ui-cluster-agent-panel {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+/* Conversation turns: avatar on the left, content beside it (Agentforce panel pattern). */
+.c-agent__turn {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__turn-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-agent__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--slds-g-sizing-9, 2rem);
+    height: var(--slds-g-sizing-9, 2rem);
+    border-radius: var(--slds-g-radius-border-circle, 50%);
+}
+
+.c-agent__avatar_agent {
+    background-color: var(--slds-g-color-palette-blue-90, #d8e6fe);
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-accent-1, #0b5cab);
+}
+
+.c-agent__avatar_user {
+    background-color: var(--slds-g-color-palette-teal-50, #0b827c);
+}
+
+.c-agent__turn > .c-agent__text {
+    padding-top: var(--slds-g-spacing-1, 0.25rem);
+}
+
+.c-agent__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    padding: var(--slds-g-spacing-4, 1rem);
+    background-color: var(--slds-g-color-surface-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+}
+
+.c-agent__card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-agent__card-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    min-width: 0;
+}
+
+.c-agent__card-title {
+    margin: 0;
+    font-size: var(--slds-g-font-scale-2, 1rem);
+    font-weight: var(--slds-g-font-weight-4, 400);
+    color: var(--slds-g-color-on-surface-3, #03234d);
+}
+
+.c-agent__facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    margin: 0;
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    line-height: var(--slds-g-font-lineheight-3, 1.375);
+}
+
+.c-agent__fact dt {
+    font-weight: var(--slds-g-font-weight-6, 600);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-agent__fact dd {
+    margin: 0;
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+.c-agent__label {
+    margin: 0 0 calc(var(--slds-g-spacing-2, 0.5rem) * -1);
+    font-size: var(--slds-g-font-size-base, 0.8125rem);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-agent__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-agent__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-agent__feedback {
+    display: flex;
+    margin-inline-start: auto;
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-accent-1, #0b5cab);
 }

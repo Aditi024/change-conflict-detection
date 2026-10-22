@@ -1,120 +1,155 @@
 <template lwc:render-mode="light">
     <div class="c-agent">
         <div class="c-agent__thread">
-            <div class="c-agent__row">
-                <lightning-icon
-                    icon-name="utility:agent_astro"
-                    size="small"
-                    alternative-text="Agentforce">
-                </lightning-icon>
-                <p class="c-agent__text">{intro}</p>
-            </div>
+            <div class="c-agent__turn">
+                <span class="c-agent__avatar c-agent__avatar_agent" aria-hidden="true">
+                    <lightning-icon icon-name="utility:agent_astro" size="x-small"></lightning-icon>
+                </span>
+                <div class="c-agent__turn-body">
+                    <p class="c-agent__text">{intro}</p>
 
-            <section class="c-agent__card" aria-labelledby="cluster-card-title">
-                <header class="c-agent__card-header">
-                    <h3 id="cluster-card-title" class="c-agent__card-title">Emerging Cluster</h3>
-                    <lightning-badge label={confidenceLabel}></lightning-badge>
-                </header>
-                <dl class="c-agent__facts">
-                    <template for:each={facts} for:item="fact">
-                        <dt key={fact.label}>{fact.label}</dt>
-                        <dd key={fact.value}>{fact.value}</dd>
-                    </template>
-                </dl>
-            </section>
+                    <section class="c-agent__card" aria-labelledby="cluster-card-title">
+                        <header class="c-agent__card-header">
+                            <lightning-icon icon-name="standard:case" size="small" alternative-text="Cluster"></lightning-icon>
+                            <div class="c-agent__card-heading">
+                                <h3 id="cluster-card-title" class="c-agent__card-title">Emerging Cluster</h3>
+                                <lightning-badge class="c-agent__card-badge" label={confidenceLabel}></lightning-badge>
+                            </div>
+                        </header>
+                        <dl class="c-agent__facts">
+                            <template for:each={facts} for:item="fact">
+                                <div key={fact.label} class="c-agent__fact">
+                                    <dt>{fact.label}</dt>
+                                    <dd>{fact.value}</dd>
+                                </div>
+                            </template>
+                        </dl>
 
-            <div>
-                <p class="c-agent__label">Match by signal</p>
-                <ul class="c-agent__signals">
-                    <template for:each={signals} for:item="signal">
-                        <li key={signal.id} class="c-agent__signal">
-                            <span class="c-agent__signal-label">{signal.label}</span>
-                            <span class="c-agent__signal-score">{signal.scoreLabel}</span>
-                            <lightning-progress-bar
-                                class="c-agent__signal-bar"
-                                value={signal.score}
-                                size="x-small"
-                                aria-label={signal.ariaLabel}>
-                            </lightning-progress-bar>
-                        </li>
-                    </template>
-                </ul>
-            </div>
+                        <p class="c-agent__label">Match by signal</p>
+                        <ul class="c-agent__signals">
+                            <template for:each={signals} for:item="signal">
+                                <li key={signal.id} class="c-agent__signal">
+                                    <span class="c-agent__signal-label">{signal.label}</span>
+                                    <span class="c-agent__signal-score">{signal.scoreLabel}</span>
+                                    <lightning-progress-bar
+                                        class="c-agent__signal-bar"
+                                        value={signal.score}
+                                        size="x-small"
+                                        aria-label={signal.ariaLabel}>
+                                    </lightning-progress-bar>
+                                </li>
+                            </template>
+                        </ul>
 
-            <div>
-                <p class="c-agent__label">Sample cases</p>
-                <ul class="c-agent__cases">
-                    <template for:each={supportCases} for:item="item">
-                        <li key={item.number} class="c-agent__case">
-                            <a href="#" data-number={item.number} onclick={handleCaseClick}>{item.number}</a>
-                            <span class="c-agent__case-subject" title={item.subject}>{item.subject}</span>
-                        </li>
-                    </template>
-                </ul>
+                        <p class="c-agent__label">Sample cases</p>
+                        <ul class="c-agent__cases">
+                            <template for:each={supportCases} for:item="item">
+                                <li key={item.number} class="c-agent__case">
+                                    <a href="#" data-number={item.number} onclick={handleCaseClick}>{item.number}</a>
+                                    <span class="c-agent__case-subject" title={item.subject}>{item.subject}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+
+                    <p lwc:if={showChoice} class="c-agent__text">Create a Major Incident for this cluster?</p>
+                    <div class="c-agent__actions">
+                        <div lwc:if={showChoice} class="c-agent__buttons">
+                            <lightning-button label="Create Incident" onclick={handleCreate}></lightning-button>
+                            <lightning-button label="Continue Monitoring" onclick={handleContinue}></lightning-button>
+                        </div>
+                        <div class="c-agent__feedback">
+                            <lightning-button-icon icon-name="utility:like" variant="bare" size="small" alternative-text="Good response" title="Good response"></lightning-button-icon>
+                            <lightning-button-icon icon-name="utility:dislike" variant="bare" size="small" alternative-text="Bad response" title="Bad response"></lightning-button-icon>
+                            <lightning-button-icon icon-name="utility:copy" variant="bare" size="small" alternative-text="Copy" title="Copy"></lightning-button-icon>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <template lwc:if={isProposed}>
-                <p class="c-agent__bubble">Create Incident</p>
-                <div class="c-agent__row">
-                    <lightning-icon
-                        icon-name="utility:agent_astro"
-                        size="small"
-                        alternative-text="Agentforce">
-                    </lightning-icon>
-                    <p class="c-agent__text">{confirmationText}</p>
+                <div class="c-agent__turn">
+                    <span class="c-agent__avatar c-agent__avatar_user" aria-hidden="true">
+                        <lightning-icon icon-name="utility:user" size="x-small" variant="inverse"></lightning-icon>
+                    </span>
+                    <p class="c-agent__text">Create Incident</p>
                 </div>
-                <section class="c-agent__card" aria-labelledby="proposed-card-title">
-                    <header class="c-agent__card-header">
-                        <h3 id="proposed-card-title" class="c-agent__card-title">{incident.number}</h3>
-                        <lightning-badge class={statusBadgeClass} label={statusLabel}></lightning-badge>
-                    </header>
-                    <dl class="c-agent__facts">
-                        <template for:each={proposedFacts} for:item="fact">
-                            <dt key={fact.label}>{fact.label}</dt>
-                            <dd key={fact.value}>{fact.value}</dd>
-                        </template>
-                    </dl>
-                </section>
-            </template>
-            <template lwc:else>
-                <p class="c-agent__text">Create a Major Incident for this cluster?</p>
-                <lightning-button-group>
-                    <lightning-button label="Create Incident" onclick={handleCreate}></lightning-button>
-                    <lightning-button label="Continue Monitoring" onclick={handleContinue}></lightning-button>
-                </lightning-button-group>
+
+                <div class="c-agent__turn">
+                    <span class="c-agent__avatar c-agent__avatar_agent" aria-hidden="true">
+                        <lightning-icon icon-name="utility:agent_astro" size="x-small"></lightning-icon>
+                    </span>
+                    <div class="c-agent__turn-body">
+                        <p class="c-agent__text">{confirmationText}</p>
+                        <section class="c-agent__card" aria-labelledby="proposed-card-title">
+                            <header class="c-agent__card-header">
+                                <lightning-icon icon-name="standard:incident" size="small" alternative-text="Incident"></lightning-icon>
+                                <div class="c-agent__card-heading">
+                                    <h3 id="proposed-card-title" class="c-agent__card-title">{incident.number}</h3>
+                                    <lightning-badge class="c-agent__card-badge" label={statusLabel}></lightning-badge>
+                                </div>
+                            </header>
+                            <dl class="c-agent__facts">
+                                <template for:each={proposedFacts} for:item="fact">
+                                    <div key={fact.label} class="c-agent__fact">
+                                        <dt>{fact.label}</dt>
+                                        <dd>{fact.value}</dd>
+                                    </div>
+                                </template>
+                            </dl>
+                        </section>
+                        <div class="c-agent__actions">
+                            <div class="c-agent__buttons">
+                                <lightning-button label="View"></lightning-button>
+                            </div>
+                            <div class="c-agent__feedback">
+                                <lightning-button-icon icon-name="utility:like" variant="bare" size="small" alternative-text="Good response" title="Good response"></lightning-button-icon>
+                                <lightning-button-icon icon-name="utility:dislike" variant="bare" size="small" alternative-text="Bad response" title="Bad response"></lightning-button-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </template>
 
             <template for:each={sentMessages} for:item="msg">
-                <p key={msg.id} class="c-agent__bubble">{msg.text}</p>
+                <div key={msg.id} class="c-agent__turn">
+                    <span class="c-agent__avatar c-agent__avatar_user" aria-hidden="true">
+                        <lightning-icon icon-name="utility:user" size="x-small" variant="inverse"></lightning-icon>
+                    </span>
+                    <p class="c-agent__text">{msg.text}</p>
+                </div>
             </template>
         </div>
 
-        <div class="c-agent__composer">
-            <lightning-textarea
-                class="c-agent__input"
-                label="Message Agentforce"
-                variant="label-hidden"
-                placeholder="Describe your task or ask a question..."
-                value={draft}
-                onchange={handleDraftChange}
-                onkeydown={handleComposerKeydown}>
-            </lightning-textarea>
-            <div class="c-agent__composer-actions">
-                <lightning-button-icon
-                    icon-name="utility:add"
-                    variant="bare"
-                    alternative-text="Add attachment"
-                    title="Add attachment">
-                </lightning-button-icon>
-                <lightning-button-icon
-                    icon-name="utility:send"
-                    variant="bare"
-                    alternative-text="Send message"
-                    title="Send message"
-                    disabled={isSendDisabled}
-                    onclick={handleSend}>
-                </lightning-button-icon>
+        <div class="c-agent__footer">
+            <div class="c-agent__composer">
+                <lightning-textarea
+                    class="c-agent__input"
+                    label="Message Agentforce"
+                    variant="label-hidden"
+                    placeholder="Describe your task or ask a question..."
+                    value={draft}
+                    onchange={handleDraftChange}
+                    onkeydown={handleComposerKeydown}>
+                </lightning-textarea>
+                <div class="c-agent__composer-actions">
+                    <lightning-button-icon
+                        icon-name="utility:add"
+                        variant="bare"
+                        alternative-text="Add attachment"
+                        title="Add attachment">
+                    </lightning-button-icon>
+                    <lightning-button-icon
+                        icon-name="utility:send"
+                        variant="bare"
+                        alternative-text="Send message"
+                        title="Send message"
+                        disabled={isSendDisabled}
+                        onclick={handleSend}>
+                    </lightning-button-icon>
+                </div>
             </div>
+            <p class="c-agent__disclaimer">Agentforce is AI and can make mistakes.</p>
         </div>
     </div>
 </template>

@@ -75,6 +75,10 @@ export default class ClusterAgentPanel extends LightningElement {
         return Boolean(this.incident?.proposed);
     }
 
+    get showChoice() {
+        return !this.isProposed;
+    }
+
     get confirmationText() {
         const i = this.incident;
         if (!i) return '';
@@ -83,10 +87,6 @@ export default class ClusterAgentPanel extends LightningElement {
 
     get statusLabel() {
         return this.incident?.accepted ? 'In Progress' : 'Proposed';
-    }
-
-    get statusBadgeClass() {
-        return '';
     }
 
     get proposedFacts() {
