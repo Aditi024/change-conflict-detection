@@ -25,4 +25,11 @@ Today, related cases arrive one at a time. Agents triage each in isolation, dupl
 
 ## Status
 
-Early stage. This repository currently holds the project vision; implementation to follow.
+Clickable demo prototype (R266 · Case Clustering), built with LWC, Vite and SLDS 2 on synthetic data. It is not connected to a Salesforce org. Use the presenter bar at the top to switch between the four people in the story:
+
+- **Maya**, Customer Care Manager (`/csm/queue`): Agentforce spots eight similar checkout cases in twelve minutes, explains the match by signal, and creates a Major Incident with the cases linked as child cases.
+- **Raj**, Major Incident Manager (`/service/major-incident`): reviews the proposed incident and its evidence, then accepts it.
+- **Lena**, CS Agent (`/csm/case`): sees that her case is already linked to the incident.
+- **Olivia**, customer (`/halden`): sees her support request linked to a known checkout problem in the self-service portal.
+
+A 30-second voiceover script is in [Voiceover-AI-Case-Clustering.md](Voiceover-AI-Case-Clustering.md). Run it locally with `npm run dev`; `npm run deploy` publishes the live demo to GitHub Pages.
