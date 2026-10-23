@@ -228,7 +228,7 @@ export const HELP_TOPICS = [
 export const INCIDENT_BROADCAST = {
     title: `Checkout issue on ${COMPANY.storefront}`,
     body:
-        'Some customers in Europe cannot complete payment at checkout. Our engineers are working on a fix, ' +
-        'and orders that timed out were not charged. Next update by 10:00 AM.',
+        'Some customers cannot complete payment at checkout. We are working on a fix. ' +
+        'Failed payments were not charged. Next update by 10:00 AM.',
     sentAt: 'Just now',
 };

@@ -58,14 +58,13 @@ export default class ChildCase extends LightningElement {
     }
 
     get alertText() {
-        const firstName = this.childCase.contact.split(' ')[0];
         if (this.accepted) {
-            return `Child case of ${this.incident.number}. Agentforce sent ${firstName} the incident update, so no reply is needed from you.`;
+            return `Linked to parent incident ${this.incident.number} · In Progress. Contact notified.`;
         }
         if (this.linked) {
-            return `Child case of ${this.incident.number}. Incident updates will post to this case and reach ${firstName} automatically.`;
+            return `Linked to parent incident ${this.incident.number}.`;
         }
-        return `Agentforce matched this case to emerging cluster ${CLUSTER.id} (${CLUSTER.confidence}% confidence). Your manager is reviewing it.`;
+        return `Part of cluster ${CLUSTER.id} · ${CLUSTER.caseCount} similar cases.`;
     }
 
     get detailFields() {
@@ -117,14 +116,14 @@ export default class ChildCase extends LightningElement {
                     name: 'Agentforce',
                     time: INCIDENT_BROADCAST.sentAt,
                     icon: 'standard:bot',
-                    body: `Sent the incident update to ${c.contact} by email and portal: "${INCIDENT_BROADCAST.body}"`,
+                    body: `Incident update sent to ${c.contact} by email and portal: "${INCIDENT_BROADCAST.body}"`,
                 },
                 {
                     id: 'accepted',
                     name: MAJOR_INCIDENT_MANAGER,
                     time: 'Just now',
                     icon: 'standard:user',
-                    body: `Accepted ${i.number} and started a swarm in ${i.swarmChannel}.`,
+                    body: `Changed the status of ${i.number} to In Progress.`,
                 }
             );
         }
@@ -134,7 +133,7 @@ export default class ChildCase extends LightningElement {
                 name: 'Agentforce',
                 time: i.proposedAt,
                 icon: 'standard:bot',
-                body: `Linked this case as a child of ${i.number}, proposed by ${i.proposedBy}. Incident updates will post here.`,
+                body: `Linked this case to parent incident ${i.number}.`,
             });
         }
         items.push({

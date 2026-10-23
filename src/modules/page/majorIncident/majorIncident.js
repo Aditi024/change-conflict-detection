@@ -73,22 +73,21 @@ export default class MajorIncident extends LightningElement {
 
     get childCasesNote() {
         return (
-            `These ${this.caseCount} cases are children of ${this.incident.number}. ` +
-            'Status updates on this incident post to every child case.'
+            `Status updates on ${this.incident.number} post to all ${this.caseCount} child cases.`
         );
     }
 
     get proposalText() {
         return (
-            `Proposed by ${this.incident.proposedBy}, Customer Care Manager, from Agentforce cluster ${CLUSTER.id}: ` +
-            `${this.caseCount} child cases, ${CLUSTER.confidence}% confidence. Review and accept to start the swarm.`
+            `Created from Agentforce cluster ${CLUSTER.id} · ${this.caseCount} child cases · ` +
+            `${CLUSTER.confidence}% confidence.`
         );
     }
 
     get acceptedText() {
         return (
-            `Major Incident accepted. Swarm started in ${this.incident.swarmChannel}, and a broadcast ` +
-            `to ${this.caseCount} impacted customers is queued.`
+            `Status: In Progress · Swarm channel ${this.incident.swarmChannel} · ` +
+            `Update sent to ${this.caseCount} contacts.`
         );
     }
 
@@ -150,17 +149,17 @@ export default class MajorIncident extends LightningElement {
             },
             {
                 id: 'proposed',
-                title: `Proposed by ${i.proposedBy}`,
+                title: 'Incident created',
                 time: i.proposedAt,
-                description: `Created from the ${COMPANY.queue} queue with ${this.caseCount} child cases.`,
+                description: `Created by ${i.proposedBy} from the ${COMPANY.queue} queue · ${this.caseCount} child cases.`,
             },
         ];
         if (this.accepted) {
             items.push({
                 id: 'accepted',
-                title: `Accepted by ${MAJOR_INCIDENT_MANAGER}`,
+                title: 'Status changed to In Progress',
                 time: 'Just now',
-                description: `Swarm started in ${i.swarmChannel}.`,
+                description: `Incident Manager: ${MAJOR_INCIDENT_MANAGER} · Swarm channel ${i.swarmChannel}.`,
             });
         }
         return items;
@@ -174,7 +173,7 @@ export default class MajorIncident extends LightningElement {
                 name: i.proposedBy,
                 time: i.proposedAt,
                 icon: 'standard:user',
-                body: `Proposed this Major Incident from the ${COMPANY.queue} queue. All ${this.caseCount} cluster cases are linked as child cases.`,
+                body: `Created this incident and linked ${this.caseCount} child cases.`,
             },
             {
                 id: 'summary',
@@ -191,14 +190,14 @@ export default class MajorIncident extends LightningElement {
                     name: 'Agentforce',
                     time: 'Just now',
                     icon: 'standard:bot',
-                    body: `Drafted a status update for ${this.caseCount} impacted customers. Their cases will update automatically as this incident changes.`,
+                    body: `Sent a status update to ${this.caseCount} child case contacts.`,
                 },
                 {
                     id: 'swarm',
                     name: MAJOR_INCIDENT_MANAGER,
                     time: 'Just now',
                     icon: 'standard:user',
-                    body: `Accepted the incident and started a swarm in ${i.swarmChannel} with the Checkout API and Payment Gateway owners.`,
+                    body: `Changed the status to In Progress and opened ${i.swarmChannel}.`,
                 }
             );
         }

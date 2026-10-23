@@ -33,7 +33,7 @@ export default class HaldenRequest extends LightningElement {
     }
 
     get statusLabel() {
-        return this.accepted ? 'We are fixing it' : 'Received';
+        return this.accepted ? 'In progress' : 'Received';
     }
 
     get statusClass() {
@@ -45,8 +45,8 @@ export default class HaldenRequest extends LightningElement {
             ? {
                   time: 'Updated just now',
                   body:
-                      'This is part of a checkout problem we are already fixing. Your card was not charged and your ' +
-                      'basket is saved. We will let you know here when you can check out again, so there is no need to contact us.',
+                      'We are aware of a checkout issue affecting some customers and are working on a fix. ' +
+                      'Failed payments were not charged. We will update this request when it is resolved.',
               }
             : {
                   time: `Updated today at ${CLUSTER.lastSeen}`,
@@ -59,9 +59,9 @@ export default class HaldenRequest extends LightningElement {
         if (this.accepted) {
             items.push({
                 id: 'known-issue',
-                title: 'Linked to a known checkout problem',
+                title: 'Linked to a known issue',
                 time: 'Just now',
-                body: 'Your card was not charged. We will update you here when the fix is in.',
+                body: 'We will update this request when it is resolved.',
             });
         }
         items.push(
