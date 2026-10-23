@@ -13,100 +13,98 @@
 
         <div class="c-console">
             <aside class="c-console__left" aria-label="Case context">
-                <article class="c-console-card">
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:case" size="small" alternative-text="Case"></lightning-icon>
-                        <h2 class="c-console-card__title">Case Details</h2>
-                    </header>
-                    <div class="c-console-card__grid">
+                <lightning-card title="Case Details" icon-name="standard:case">
+                    <div class="slds-grid slds-wrap slds-gutters_small slds-p-horizontal_medium">
                         <template for:each={detailFields} for:item="field">
-                            <div key={field.label} class="c-field">
-                                <span class="c-field__label">{field.label}</span>
-                                <span class="c-field__value">{field.value}</span>
+                            <div key={field.label} class={field.className}>
+                                <lightning-input
+                                    label={field.label}
+                                    value={field.value}
+                                    variant="label-stacked"
+                                    read-only>
+                                </lightning-input>
                             </div>
                         </template>
                     </div>
-                </article>
+                </lightning-card>
 
-                <article class="c-console-card" lwc:if={linked}>
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:incident" size="small" alternative-text="Incident"></lightning-icon>
-                        <h2 class="c-console-card__title">Parent Incident</h2>
-                    </header>
-                    <div class="c-console-card__grid">
+                <lightning-card lwc:if={linked} title="Parent Incident" icon-name="standard:incident">
+                    <div class="slds-grid slds-wrap slds-gutters_small slds-p-horizontal_medium">
                         <template for:each={incidentFields} for:item="field">
-                            <div key={field.label} class="c-field">
-                                <span class="c-field__label">{field.label}</span>
-                                <span class="c-field__value">{field.value}</span>
+                            <div key={field.label} class={field.className}>
+                                <lightning-input
+                                    label={field.label}
+                                    value={field.value}
+                                    variant="label-stacked"
+                                    read-only>
+                                </lightning-input>
                             </div>
                         </template>
                     </div>
-                </article>
+                </lightning-card>
             </aside>
 
             <div class="c-console__center">
-                <div class="c-record-head">
-                    <div class="c-record-head__identity">
-                        <lightning-icon icon-name="standard:case" size="medium" alternative-text="Case"></lightning-icon>
-                        <div>
-                            <p class="c-record-head__type">Case · {childCase.number}</p>
-                            <h1 class="c-record-head__title">{childCase.subject}</h1>
-                        </div>
-                    </div>
-                    <div class="c-record-head__actions">
+                <ui-page-header
+                    variant="record-home"
+                    icon-name="standard:case"
+                    object-label={objectLabel}
+                    title={childCase.subject}>
+                    <div slot="actions">
                         <lightning-button-group>
                             <lightning-button label="Follow" variant="neutral"></lightning-button>
                             <lightning-button label="Edit" variant="neutral"></lightning-button>
                             <lightning-button label="Close Case" variant="neutral"></lightning-button>
                         </lightning-button-group>
                     </div>
-                </div>
+                </ui-page-header>
 
-                <ol class="c-path" aria-label="Case progress">
+                <lightning-progress-indicator
+                    type="path"
+                    variant="base"
+                    current-step={currentStep}>
                     <template for:each={pathSteps} for:item="step">
-                        <li key={step.id} class={step.className}>
-                            <span>{step.label}</span>
-                        </li>
+                        <lightning-progress-step key={step.value} label={step.label} value={step.value}></lightning-progress-step>
                     </template>
-                </ol>
+                </lightning-progress-indicator>
 
-                <section class="c-feed">
-                    <div class="c-feed__tabs" role="tablist" aria-label="Case workspace">
-                        <button class={feedTabClass} type="button" role="tab" data-tab="feed" onclick={handleTab}>Feed</button>
-                        <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
-                    </div>
-
-                    <div class="c-feed__body" lwc:if={isFeedTab}>
-                        <div class="c-composer">
-                            <lightning-input
-                                type="text"
-                                label="Reply to the customer"
-                                variant="label-hidden"
-                                placeholder="Reply to the customer...">
-                            </lightning-input>
-                            <lightning-button label="Send" variant="brand"></lightning-button>
-                        </div>
-                        <template for:each={feedItems} for:item="item">
-                            <article key={item.id} class="slds-media c-feed__item">
-                                <div class="slds-media__figure">
-                                    <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                <lightning-card class="c-console__workspace">
+                    <lightning-tabset>
+                        <lightning-tab label="Feed">
+                            <div class="slds-p-horizontal_medium">
+                                <div class="c-composer">
+                                    <lightning-input
+                                        type="text"
+                                        label="Reply to the customer"
+                                        variant="label-hidden"
+                                        placeholder="Reply to the customer...">
+                                    </lightning-input>
+                                    <lightning-button label="Send" variant="brand"></lightning-button>
                                 </div>
-                                <div class="slds-media__body">
-                                    <p class="c-feed__name">{item.name}</p>
-                                    <p class="c-feed__time">{item.time}</p>
-                                    <p class="c-feed__text">{item.body}</p>
-                                </div>
-                            </article>
-                        </template>
-                    </div>
-
-                    <div class="c-feed__body" lwc:if={isDetailsTab}>
-                        <lightning-input label="Subject" value={childCase.subject} read-only></lightning-input>
-                        <lightning-textarea class="slds-m-top_small" label="Description" value={childCase.description} read-only></lightning-textarea>
-                        <lightning-input class="slds-m-top_small" type="email" label="Contact Email" value={childCase.email} read-only></lightning-input>
-                        <lightning-input class="slds-m-top_small" label="Parent Incident" value={parentIncident} read-only></lightning-input>
-                    </div>
-                </section>
+                                <template for:each={feedItems} for:item="item">
+                                    <article key={item.id} class="slds-media c-feed__item">
+                                        <div class="slds-media__figure">
+                                            <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                                        </div>
+                                        <div class="slds-media__body">
+                                            <p class="c-feed__name">{item.name}</p>
+                                            <p class="c-feed__time">{item.time}</p>
+                                            <p class="c-feed__text">{item.body}</p>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                        </lightning-tab>
+                        <lightning-tab label="Details">
+                            <div class="slds-p-horizontal_medium">
+                                <lightning-input label="Subject" value={childCase.subject} read-only></lightning-input>
+                                <lightning-textarea class="slds-m-top_small" label="Description" value={childCase.description} read-only></lightning-textarea>
+                                <lightning-input class="slds-m-top_small" type="email" label="Contact Email" value={childCase.email} read-only></lightning-input>
+                                <lightning-input class="slds-m-top_small" label="Parent Incident" value={parentIncident} read-only></lightning-input>
+                            </div>
+                        </lightning-tab>
+                    </lightning-tabset>
+                </lightning-card>
             </div>
         </div>
     </div>

@@ -8,6 +8,12 @@ import {
     subscribeClusterIncident,
 } from 'data/cluster';
 
+/** Read-only fields sit two per row; long values (`wide`) take the full row. */
+const withColumnClass = (field) => ({
+    ...field,
+    className: `slds-col slds-m-bottom_x-small ${field.wide ? 'slds-size_1-of-1' : 'slds-size_1-of-2'}`,
+});
+
 /**
  * Lena's view of Olivia's case once Maya links the cluster to a Major Incident (R266, CS Agent).
  * The case shows its parent incident and picks up incident updates without Lena replying.
@@ -17,7 +23,6 @@ export default class ChildCase extends LightningElement {
 
     incident = getClusterIncident();
     childCase = CHILD_CASE;
-    activeTab = 'feed';
     _unsub;
 
     connectedCallback() {
@@ -76,10 +81,10 @@ export default class ChildCase extends LightningElement {
             { label: 'Country', value: c.country },
             { label: 'Priority', value: c.priority },
             { label: 'Channel', value: c.channel },
-            { label: 'Order', value: c.order },
+            { label: 'Order', value: c.order, wide: true },
             { label: 'Opened', value: c.opened },
             { label: 'Parent Incident', value: this.parentIncident },
-        ];
+        ].map(withColumnClass);
     }
 
     get incidentFields() {
@@ -87,22 +92,26 @@ export default class ChildCase extends LightningElement {
         return [
             { label: 'Incident', value: i.number },
             { label: 'Status', value: this.accepted ? 'In Progress' : 'Proposed' },
-            { label: 'Subject', value: i.subject },
+            { label: 'Subject', value: i.subject, wide: true },
             { label: 'Incident Manager', value: this.accepted ? MAJOR_INCIDENT_MANAGER : 'Unassigned' },
-        ];
+        ].map(withColumnClass);
+    }
+
+    get objectLabel() {
+        return `Case · ${this.childCase.number}`;
     }
 
     get pathSteps() {
-        const linked = this.linked;
         return [
-            { id: 'new', label: 'New', state: linked ? 'done' : 'current' },
-            { id: 'waiting', label: 'Waiting on Incident', state: linked ? 'current' : 'upcoming' },
-            { id: 'resolved', label: 'Resolved', state: 'upcoming' },
-            { id: 'closed', label: 'Closed', state: 'upcoming' },
-        ].map((step) => ({
-            ...step,
-            className: `c-path__step c-path__step_${step.state}`,
-        }));
+            { value: 'new', label: 'New' },
+            { value: 'waiting', label: 'Waiting on Incident' },
+            { value: 'resolved', label: 'Resolved' },
+            { value: 'closed', label: 'Closed' },
+        ];
+    }
+
+    get currentStep() {
+        return this.linked ? 'waiting' : 'new';
     }
 
     get feedItems() {
@@ -144,29 +153,5 @@ export default class ChildCase extends LightningElement {
             body: c.description,
         });
         return items;
-    }
-
-    get isFeedTab() {
-        return this.activeTab === 'feed';
-    }
-
-    get isDetailsTab() {
-        return this.activeTab === 'details';
-    }
-
-    get feedTabClass() {
-        return this.tabClass('feed');
-    }
-
-    get detailsTabClass() {
-        return this.tabClass('details');
-    }
-
-    tabClass(tab) {
-        return this.activeTab === tab ? 'c-feed__tab c-feed__tab_active' : 'c-feed__tab';
-    }
-
-    handleTab(event) {
-        this.activeTab = event.currentTarget.dataset.tab;
     }
 }

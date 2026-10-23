@@ -152,22 +152,7 @@ ui-cluster-agent-panel {
 }
 
 .c-agent__avatar {
-    display: inline-flex;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--slds-g-sizing-9, 2rem);
-    height: var(--slds-g-sizing-9, 2rem);
-    border-radius: var(--slds-g-radius-border-circle, 50%);
-}
-
-.c-agent__avatar_agent {
-    background-color: var(--slds-g-color-palette-blue-90, #d8e6fe);
-    --slds-c-icon-color-foreground-default: var(--slds-g-color-accent-1, #0b5cab);
-}
-
-.c-agent__avatar_user {
-    background-color: var(--slds-g-color-palette-teal-50, #0b827c);
 }
 
 .c-agent__turn > .c-agent__text,

@@ -31,7 +31,14 @@
                 title="Notifications">
             </lightning-button-icon>
             <span class="c-portal-header__user-name">{firstName}</span>
-            <span class="c-portal-header__avatar" title={customerName} aria-hidden="true">{customerInitials}</span>
+            <lightning-avatar
+                class="c-portal-header__avatar"
+                variant="circle"
+                size="small"
+                initials={customerInitials}
+                fallback-icon-name="standard:user"
+                alternative-text={customerName}>
+            </lightning-avatar>
         </div>
     </header>
 </template>

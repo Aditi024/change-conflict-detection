@@ -22,3 +22,9 @@ lightning-card {
         margin-top: 0;
     }
 }
+
+.c-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}

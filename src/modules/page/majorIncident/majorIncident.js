@@ -27,10 +27,10 @@ export default class MajorIncident extends LightningElement {
     static renderMode = 'light';
 
     incident = getClusterIncident();
-    activeTab = 'feed';
     caseColumns = CASE_COLUMNS;
     cases = CLUSTER_CASES.map((c) => ({ ...c, relationship: 'Child Case' }));
     suggestedCIs = CLUSTER.suggestedCIs;
+    collapsedAuditIds = [];
     _unsub;
 
     connectedCallback() {
@@ -94,20 +94,23 @@ export default class MajorIncident extends LightningElement {
     get detailFields() {
         const i = this.incident;
         return [
-            { label: 'Subject', value: i.subject },
+            { label: 'Subject', value: i.subject, wide: true },
+            { label: 'Reported Method', value: i.reportedMethod, wide: true },
             { label: 'Incident Number', value: i.number },
             { label: 'Impact', value: i.impact },
             { label: 'Urgency', value: i.urgency },
             { label: 'Status', value: this.status },
             { label: 'Major Incident', value: i.majorIncident ? 'Yes' : 'No' },
-            { label: 'Reported Method', value: i.reportedMethod },
             { label: 'Detected', value: i.detected },
             { label: 'Category', value: i.category },
             { label: 'Sub Category', value: i.subCategory },
             { label: 'Incident Manager', value: this.accepted ? MAJOR_INCIDENT_MANAGER : 'Unassigned' },
             { label: 'Proposed By', value: i.proposedBy },
             { label: 'Child Cases', value: String(this.caseCount) },
-        ];
+        ].map((field) => ({
+            ...field,
+            className: `slds-col slds-m-bottom_x-small ${field.wide ? 'slds-size_1-of-1' : 'slds-size_1-of-2'}`,
+        }));
     }
 
     get impactedCustomers() {
@@ -118,18 +121,26 @@ export default class MajorIncident extends LightningElement {
         }));
     }
 
+    get objectLabel() {
+        return `Major Incident · ${this.incident.number}`;
+    }
+
+    get impactedTitle() {
+        return `Impacted Customers (${this.caseCount})`;
+    }
+
     get pathSteps() {
-        const accepted = this.accepted;
         return [
-            { id: 'proposed', label: 'Proposed', state: accepted ? 'done' : 'current' },
-            { id: 'accepted', label: 'Accepted', state: accepted ? 'done' : 'upcoming' },
-            { id: 'swarming', label: 'Swarming', state: accepted ? 'current' : 'upcoming' },
-            { id: 'restoring', label: 'Restoring', state: 'upcoming' },
-            { id: 'resolved', label: 'Resolved', state: 'upcoming' },
-        ].map((step) => ({
-            ...step,
-            className: `c-path__step c-path__step_${step.state}`,
-        }));
+            { value: 'proposed', label: 'Proposed' },
+            { value: 'accepted', label: 'Accepted' },
+            { value: 'swarming', label: 'Swarming' },
+            { value: 'restoring', label: 'Restoring' },
+            { value: 'resolved', label: 'Resolved' },
+        ];
+    }
+
+    get currentStep() {
+        return this.accepted ? 'swarming' : 'proposed';
     }
 
     get auditItems() {
@@ -162,7 +173,15 @@ export default class MajorIncident extends LightningElement {
                 description: `Incident Manager: ${MAJOR_INCIDENT_MANAGER} · Swarm channel ${i.swarmChannel}.`,
             });
         }
-        return items;
+        return items.map((item) => {
+            const open = !this.collapsedAuditIds.includes(item.id);
+            return {
+                ...item,
+                className: `slds-timeline__item_expandable slds-timeline__item_event${open ? ' slds-is-open' : ''}`,
+                ariaExpanded: String(open),
+                toggleLabel: `Toggle details for ${item.title}`,
+            };
+        });
     }
 
     get feedItems() {
@@ -204,36 +223,11 @@ export default class MajorIncident extends LightningElement {
         return items;
     }
 
-    get isFeedTab() {
-        return this.activeTab === 'feed';
-    }
-
-    get isCasesTab() {
-        return this.activeTab === 'cases';
-    }
-
-    get isDetailsTab() {
-        return this.activeTab === 'details';
-    }
-
-    get feedTabClass() {
-        return this.tabClass('feed');
-    }
-
-    get casesTabClass() {
-        return this.tabClass('cases');
-    }
-
-    get detailsTabClass() {
-        return this.tabClass('details');
-    }
-
-    tabClass(tab) {
-        return this.activeTab === tab ? 'c-feed__tab c-feed__tab_active' : 'c-feed__tab';
-    }
-
-    handleTab(event) {
-        this.activeTab = event.currentTarget.dataset.tab;
+    handleTimelineToggle(event) {
+        const { id } = event.currentTarget.dataset;
+        this.collapsedAuditIds = this.collapsedAuditIds.includes(id)
+            ? this.collapsedAuditIds.filter((collapsedId) => collapsedId !== id)
+            : [...this.collapsedAuditIds, id];
     }
 
     handleAccept() {

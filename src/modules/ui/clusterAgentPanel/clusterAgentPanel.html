@@ -2,9 +2,13 @@
     <div class="c-agent">
         <div class="c-agent__thread">
             <div class="c-agent__turn">
-                <span class="c-agent__avatar c-agent__avatar_agent" aria-hidden="true">
-                    <lightning-icon icon-name="utility:agent_astro" size="x-small"></lightning-icon>
-                </span>
+                <lightning-avatar
+                    class="c-agent__avatar"
+                    variant="circle"
+                    size="medium"
+                    fallback-icon-name="standard:agent_astro"
+                    alternative-text="Agentforce">
+                </lightning-avatar>
                 <div class="c-agent__turn-body">
                     <p class="c-agent__text">{intro}</p>
 
@@ -69,16 +73,24 @@
 
             <template lwc:if={isProposed}>
                 <div class="c-agent__turn">
-                    <span class="c-agent__avatar c-agent__avatar_user" aria-hidden="true">
-                        <lightning-icon icon-name="utility:user" size="x-small" variant="inverse"></lightning-icon>
-                    </span>
+                    <lightning-avatar
+                        class="c-agent__avatar"
+                        variant="circle"
+                        size="medium"
+                        fallback-icon-name="standard:user"
+                        alternative-text="You">
+                    </lightning-avatar>
                     <p class="c-agent__text">Create Incident</p>
                 </div>
 
                 <div class="c-agent__turn">
-                    <span class="c-agent__avatar c-agent__avatar_agent" aria-hidden="true">
-                        <lightning-icon icon-name="utility:agent_astro" size="x-small"></lightning-icon>
-                    </span>
+                    <lightning-avatar
+                        class="c-agent__avatar"
+                        variant="circle"
+                        size="medium"
+                        fallback-icon-name="standard:agent_astro"
+                        alternative-text="Agentforce">
+                    </lightning-avatar>
                     <div class="c-agent__turn-body">
                         <p class="c-agent__text">{confirmationText}</p>
                         <section class="c-agent__card" aria-labelledby="proposed-card-title">
@@ -113,9 +125,13 @@
 
             <template for:each={sentMessages} for:item="msg">
                 <div key={msg.id} class="c-agent__turn">
-                    <span class="c-agent__avatar c-agent__avatar_user" aria-hidden="true">
-                        <lightning-icon icon-name="utility:user" size="x-small" variant="inverse"></lightning-icon>
-                    </span>
+                    <lightning-avatar
+                        class="c-agent__avatar"
+                        variant="circle"
+                        size="medium"
+                        fallback-icon-name="standard:user"
+                        alternative-text="You">
+                    </lightning-avatar>
                     <p class="c-agent__text">{msg.text}</p>
                 </div>
             </template>

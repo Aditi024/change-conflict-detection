@@ -9,9 +9,9 @@
     justify-content: space-between;
     gap: var(--slds-g-spacing-4, 1rem);
     min-height: 4.0625rem;
-    padding: 0 5rem;
+    padding: 0 var(--slds-g-spacing-12, 5rem);
     background-color: var(--slds-g-color-surface-1, #ffffff);
-    border-bottom: var(--slds-g-sizing-border-1, 1px) solid #dddbda;
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #dddbda);
 }
 
 .c-portal-header__brand {
@@ -26,20 +26,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--slds-g-sizing-8, 1.75rem);
+    height: var(--slds-g-sizing-8, 1.75rem);
     border-radius: var(--slds-g-radius-border-1, 0.25rem);
     background-color: var(--slds-g-color-accent-2, #0176d3);
 }
 
 .c-portal-header__logo lightning-icon,
 .c-portal-header__logo svg {
-    fill: #ffffff;
+    fill: var(--slds-g-color-on-accent-1, #ffffff);
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-on-accent-1, #ffffff);
 }
 
 .c-portal-header__name {
     font-weight: var(--slds-g-font-weight-7, 700);
-    color: #080707;
+    color: var(--slds-g-color-on-surface-3, #080707);
     font-size: var(--slds-g-font-scale-3, 1.25rem);
 }
 
@@ -62,8 +63,8 @@
     display: inline-flex;
     align-items: center;
     height: 100%;
-    padding: 0 1rem;
-    color: #44413e;
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+    color: var(--slds-g-color-on-surface-2, #44413e);
     text-decoration: none;
     font-size: var(--slds-g-font-scale-1, 0.875rem);
     font-weight: var(--slds-g-font-weight-5, 500);
@@ -84,11 +85,11 @@
 .c-portal-header__link_active::after {
     content: "";
     position: absolute;
-    left: 1rem;
-    right: 1rem;
+    left: var(--slds-g-spacing-4, 1rem);
+    right: var(--slds-g-spacing-4, 1rem);
     bottom: 0;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
+    height: var(--slds-g-sizing-border-3, 3px);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem) var(--slds-g-radius-border-1, 0.25rem) 0 0;
     background-color: var(--slds-g-color-accent-2, #0176d3);
 }
 
@@ -100,18 +101,9 @@
 
 .c-portal-header__user-name {
     font-size: var(--slds-g-font-scale-1, 0.875rem);
-    color: #44413e;
+    color: var(--slds-g-color-on-surface-2, #44413e);
 }
 
 .c-portal-header__avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--slds-g-radius-border-circle, 50%);
-    background-color: #5b5fc7;
-    color: #ffffff;
-    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
-    font-weight: var(--slds-g-font-weight-7, 700);
+    flex-shrink: 0;
 }

@@ -1,3 +1,13 @@
 :host {
     display: block;
 }
+
+/* In narrow regions (console centre column) the actions wrap below the title instead of squeezing it. */
+.c-page-header__row {
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-page-header__col-title {
+    flex: 1 1 var(--slds-g-sizing-14, 15rem);
+}

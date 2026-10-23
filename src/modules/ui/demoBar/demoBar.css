@@ -9,8 +9,8 @@
     gap: var(--slds-g-spacing-5, 1.25rem);
     min-height: 2.75rem;
     padding: 0 var(--slds-g-spacing-5, 1.25rem);
-    background-color: var(--slds-g-color-palette-neutral-10, #181818);
-    color: var(--slds-g-color-palette-neutral-100, #ffffff);
+    background-color: var(--slds-g-color-surface-inverse-1, #181818);
+    color: var(--slds-g-color-on-surface-inverse-1, #ffffff);
 }
 
 .c-demo-bar__group {
@@ -25,7 +25,7 @@
     font-weight: var(--slds-g-font-weight-6, 600);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--slds-g-color-palette-neutral-60, #939393);
+    color: var(--slds-g-color-on-surface-inverse-2, #939393);
     white-space: nowrap;
 }
 
@@ -36,24 +36,24 @@
     background: transparent;
     font: inherit;
     font-size: var(--slds-g-font-size-base, 0.8125rem);
-    color: var(--slds-g-color-palette-neutral-60, #939393);
+    color: var(--slds-g-color-on-surface-inverse-2, #939393);
     cursor: pointer;
     white-space: nowrap;
 }
 
 .c-demo-bar__tab:hover,
 .c-demo-bar__tab:focus-visible {
-    color: var(--slds-g-color-palette-neutral-100, #ffffff);
+    color: var(--slds-g-color-on-surface-inverse-1, #ffffff);
 }
 
 .c-demo-bar__tab_selected {
-    color: var(--slds-g-color-palette-neutral-100, #ffffff);
+    color: var(--slds-g-color-on-surface-inverse-1, #ffffff);
 }
 
 .c-demo-bar__rule {
     width: var(--slds-g-sizing-border-1, 1px);
     height: var(--slds-g-sizing-7, 1.5rem);
-    background-color: var(--slds-g-color-palette-neutral-40, #5c5c5c);
+    background-color: var(--slds-g-color-border-inverse-1, #5c5c5c);
 }
 
 .c-demo-bar__role {
@@ -63,7 +63,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: var(--slds-g-font-size-base, 0.8125rem);
-    color: var(--slds-g-color-palette-neutral-60, #939393);
+    color: var(--slds-g-color-on-surface-inverse-2, #939393);
     white-space: nowrap;
     text-align: end;
 }

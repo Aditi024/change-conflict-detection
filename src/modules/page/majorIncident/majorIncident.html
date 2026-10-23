@@ -23,96 +23,110 @@
 
         <div class="c-console">
             <aside class="c-console__left" aria-label="Incident context">
-                <article class="c-console-card">
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:incident" size="small" alternative-text="Incident"></lightning-icon>
-                        <h2 class="c-console-card__title">Incident Details</h2>
-                    </header>
-                    <div class="c-console-card__grid">
+                <lightning-card title="Incident Details" icon-name="standard:incident">
+                    <div class="slds-grid slds-wrap slds-gutters_small slds-p-horizontal_medium">
                         <template for:each={detailFields} for:item="field">
-                            <div key={field.label} class="c-field">
-                                <span class="c-field__label">{field.label}</span>
-                                <span class="c-field__value">{field.value}</span>
+                            <div key={field.label} class={field.className}>
+                                <lightning-input
+                                    label={field.label}
+                                    value={field.value}
+                                    variant="label-stacked"
+                                    read-only>
+                                </lightning-input>
                             </div>
                         </template>
                     </div>
-                </article>
+                </lightning-card>
 
-                <article class="c-console-card">
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:bot" size="small" alternative-text="Agentforce"></lightning-icon>
-                        <h2 class="c-console-card__title">Agentforce Grouping</h2>
-                        <lightning-badge class="c-console-card__badge" label={confidenceLabel}></lightning-badge>
-                    </header>
-                    <p class="c-evidence__label">Match by signal</p>
-                    <ul class="c-signals">
-                        <template for:each={signals} for:item="signal">
-                            <li key={signal.id} class="c-signal">
-                                <span class="c-signal__label">{signal.label}</span>
-                                <span class="c-signal__score">{signal.scoreLabel}</span>
-                                <lightning-progress-bar
-                                    class="c-signal__bar"
-                                    value={signal.score}
-                                    size="x-small"
-                                    aria-label={signal.ariaLabel}>
-                                </lightning-progress-bar>
-                                <span class="c-signal__detail">{signal.detail}</span>
-                            </li>
-                        </template>
-                    </ul>
-                    <p class="c-evidence__label">Suggested configuration items</p>
-                    <ul class="c-evidence__list">
-                        <template for:each={suggestedCIs} for:item="ci">
-                            <li key={ci}>{ci}</li>
-                        </template>
-                    </ul>
-                </article>
+                <lightning-card title="Agentforce Grouping" icon-name="standard:bot">
+                    <lightning-badge slot="actions" label={confidenceLabel}></lightning-badge>
+                    <div class="slds-p-horizontal_medium">
+                        <p class="c-evidence__label">Match by signal</p>
+                        <ul class="c-signals">
+                            <template for:each={signals} for:item="signal">
+                                <li key={signal.id} class="c-signal">
+                                    <span class="c-signal__label">{signal.label}</span>
+                                    <span class="c-signal__score">{signal.scoreLabel}</span>
+                                    <lightning-progress-bar
+                                        class="c-signal__bar"
+                                        value={signal.score}
+                                        size="x-small"
+                                        aria-label={signal.ariaLabel}>
+                                    </lightning-progress-bar>
+                                    <span class="c-signal__detail">{signal.detail}</span>
+                                </li>
+                            </template>
+                        </ul>
+                        <p class="c-evidence__label">Suggested configuration items</p>
+                        <ul class="slds-list_dotted c-evidence__list">
+                            <template for:each={suggestedCIs} for:item="ci">
+                                <li key={ci}>{ci}</li>
+                            </template>
+                        </ul>
+                    </div>
+                </lightning-card>
 
-                <article class="c-console-card">
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:contact" size="small" alternative-text="Customers"></lightning-icon>
-                        <h2 class="c-console-card__title">Impacted Customers ({caseCount})</h2>
-                    </header>
-                    <ul class="c-impacted">
+                <lightning-card title={impactedTitle} icon-name="standard:contact">
+                    <ul class="slds-has-dividers_bottom-space slds-p-horizontal_medium">
                         <template for:each={impactedCustomers} for:item="customer">
-                            <li key={customer.id} class="c-impacted__item">
-                                <span class="c-impacted__name">{customer.name}</span>
-                                <span class="c-impacted__meta">{customer.meta}</span>
+                            <li key={customer.id} class="slds-item slds-grid slds-grid_align-spread">
+                                <span class="slds-text-body_regular">{customer.name}</span>
+                                <span class="slds-text-color_weak">{customer.meta}</span>
                             </li>
                         </template>
                     </ul>
-                </article>
+                </lightning-card>
 
-                <article class="c-console-card">
-                    <header class="c-console-card__header">
-                        <lightning-icon icon-name="standard:task" size="small" alternative-text="Timeline"></lightning-icon>
-                        <h2 class="c-console-card__title">Audit Timeline</h2>
-                    </header>
-                    <ol class="c-audit">
+                <lightning-card title="Audit Timeline" icon-name="standard:event">
+                    <ul class="slds-timeline slds-p-horizontal_medium">
                         <template for:each={auditItems} for:item="item">
-                            <li key={item.id} class="c-audit__item">
-                                <span class="c-audit__dot" aria-hidden="true"></span>
-                                <div>
-                                    <p class="c-audit__title">{item.title}</p>
-                                    <p class="c-audit__time">{item.time}</p>
-                                    <p class="c-audit__desc">{item.description}</p>
+                            <li key={item.id}>
+                                <div class={item.className}>
+                                    <div class="slds-media">
+                                        <div class="slds-media__figure">
+                                            <lightning-button-icon
+                                                class="slds-timeline__details-action-icon"
+                                                icon-name="utility:switch"
+                                                variant="bare"
+                                                alternative-text={item.toggleLabel}
+                                                title={item.toggleLabel}
+                                                aria-expanded={item.ariaExpanded}
+                                                data-id={item.id}
+                                                onclick={handleTimelineToggle}>
+                                            </lightning-button-icon>
+                                            <lightning-icon
+                                                class="slds-timeline__icon"
+                                                icon-name="standard:event"
+                                                size="small"
+                                                alternative-text="Event">
+                                            </lightning-icon>
+                                        </div>
+                                        <div class="slds-media__body">
+                                            <div class="slds-grid slds-grid_align-spread slds-timeline__trigger">
+                                                <h3 class="slds-truncate" title={item.title}>{item.title}</h3>
+                                                <div class="slds-timeline__actions slds-timeline__actions_inline">
+                                                    <p class="slds-timeline__date">{item.time}</p>
+                                                </div>
+                                            </div>
+                                            <article class="slds-box slds-timeline__item_details slds-theme_shade slds-m-top_x-small">
+                                                <p>{item.description}</p>
+                                            </article>
+                                        </div>
+                                    </div>
                                 </div>
                             </li>
                         </template>
-                    </ol>
-                </article>
+                    </ul>
+                </lightning-card>
             </aside>
 
             <div class="c-console__center">
-                <div class="c-record-head">
-                    <div class="c-record-head__identity">
-                        <lightning-icon icon-name="standard:incident" size="medium" alternative-text="Incident"></lightning-icon>
-                        <div>
-                            <p class="c-record-head__type">Major Incident · {incident.number}</p>
-                            <h1 class="c-record-head__title">{incident.subject}</h1>
-                        </div>
-                    </div>
-                    <div class="c-record-head__actions">
+                <ui-page-header
+                    variant="record-home"
+                    icon-name="standard:incident"
+                    object-label={objectLabel}
+                    title={incident.subject}>
+                    <div slot="actions" class="slds-grid slds-wrap c-incident-actions">
                         <lightning-button
                             lwc:if={accepted}
                             label="Accepted"
@@ -132,67 +146,67 @@
                             <lightning-button label="Change Owner" variant="neutral"></lightning-button>
                         </lightning-button-group>
                     </div>
-                </div>
+                </ui-page-header>
 
-                <ol class="c-path" aria-label="Incident progress">
+                <lightning-progress-indicator
+                    type="path"
+                    variant="base"
+                    current-step={currentStep}>
                     <template for:each={pathSteps} for:item="step">
-                        <li key={step.id} class={step.className}>
-                            <span>{step.label}</span>
-                        </li>
+                        <lightning-progress-step key={step.value} label={step.label} value={step.value}></lightning-progress-step>
                     </template>
-                </ol>
+                </lightning-progress-indicator>
 
-                <section class="c-feed">
-                    <div class="c-feed__tabs" role="tablist" aria-label="Incident workspace">
-                        <button class={feedTabClass} type="button" role="tab" data-tab="feed" onclick={handleTab}>Feed</button>
-                        <button class={casesTabClass} type="button" role="tab" data-tab="cases" onclick={handleTab}>{childCasesLabel}</button>
-                        <button class={detailsTabClass} type="button" role="tab" data-tab="details" onclick={handleTab}>Details</button>
-                    </div>
-
-                    <div class="c-feed__body" lwc:if={isFeedTab}>
-                        <div class="c-composer">
-                            <lightning-input
-                                type="text"
-                                label="Share an update"
-                                variant="label-hidden"
-                                placeholder="Share an update...">
-                            </lightning-input>
-                            <lightning-button label="Share" variant="brand"></lightning-button>
-                        </div>
-                        <template for:each={feedItems} for:item="item">
-                            <article key={item.id} class="slds-media c-feed__item">
-                                <div class="slds-media__figure">
-                                    <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                <lightning-card class="c-console__workspace">
+                    <lightning-tabset>
+                        <lightning-tab label="Feed">
+                            <div class="slds-p-horizontal_medium">
+                                <div class="c-composer">
+                                    <lightning-input
+                                        type="text"
+                                        label="Share an update"
+                                        variant="label-hidden"
+                                        placeholder="Share an update...">
+                                    </lightning-input>
+                                    <lightning-button label="Share" variant="brand"></lightning-button>
                                 </div>
-                                <div class="slds-media__body">
-                                    <p class="c-feed__name">{item.name}</p>
-                                    <p class="c-feed__time">{item.time}</p>
-                                    <p class="c-feed__text">{item.body}</p>
-                                </div>
-                            </article>
-                        </template>
-                    </div>
-
-                    <div class="c-feed__body" lwc:if={isCasesTab}>
-                        <p class="slds-text-color_weak slds-m-bottom_small">{childCasesNote}</p>
-                        <lightning-datatable
-                            key-field="id"
-                            data={cases}
-                            columns={caseColumns}
-                            hide-checkbox-column>
-                        </lightning-datatable>
-                    </div>
-
-                    <div class="c-feed__body" lwc:if={isDetailsTab}>
-                        <lightning-input label="Subject" value={incident.subject} read-only></lightning-input>
-                        <lightning-textarea class="slds-m-top_small" label="Description" value={incident.description} read-only></lightning-textarea>
-                        <lightning-input class="slds-m-top_small" label="Impact" value={incident.impact} read-only></lightning-input>
-                        <lightning-input class="slds-m-top_small" label="Urgency" value={incident.urgency} read-only></lightning-input>
-                        <lightning-input class="slds-m-top_small" label="Reported Method" value={incident.reportedMethod} read-only></lightning-input>
-                    </div>
-                </section>
+                                <template for:each={feedItems} for:item="item">
+                                    <article key={item.id} class="slds-media c-feed__item">
+                                        <div class="slds-media__figure">
+                                            <lightning-icon icon-name={item.icon} size="small" alternative-text={item.name}></lightning-icon>
+                                        </div>
+                                        <div class="slds-media__body">
+                                            <p class="c-feed__name">{item.name}</p>
+                                            <p class="c-feed__time">{item.time}</p>
+                                            <p class="c-feed__text">{item.body}</p>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                        </lightning-tab>
+                        <lightning-tab label={childCasesLabel}>
+                            <div class="slds-p-horizontal_medium">
+                                <p class="slds-text-color_weak slds-m-bottom_small">{childCasesNote}</p>
+                                <lightning-datatable
+                                    key-field="id"
+                                    data={cases}
+                                    columns={caseColumns}
+                                    hide-checkbox-column>
+                                </lightning-datatable>
+                            </div>
+                        </lightning-tab>
+                        <lightning-tab label="Details">
+                            <div class="slds-p-horizontal_medium">
+                                <lightning-input label="Subject" value={incident.subject} read-only></lightning-input>
+                                <lightning-textarea class="slds-m-top_small" label="Description" value={incident.description} read-only></lightning-textarea>
+                                <lightning-input class="slds-m-top_small" label="Impact" value={incident.impact} read-only></lightning-input>
+                                <lightning-input class="slds-m-top_small" label="Urgency" value={incident.urgency} read-only></lightning-input>
+                                <lightning-input class="slds-m-top_small" label="Reported Method" value={incident.reportedMethod} read-only></lightning-input>
+                            </div>
+                        </lightning-tab>
+                    </lightning-tabset>
+                </lightning-card>
             </div>
-
         </div>
     </div>
 </template>
