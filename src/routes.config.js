@@ -15,6 +15,14 @@
 
 export const routes = [
   {
+    path: '/intelligence',
+    component: 'page-case-intelligence',
+    title: 'Case Intelligence',
+    navPage: 'csmIntelligence',
+    navLabel: 'Case Intelligence',
+    app: 'csm',
+  },
+  {
     path: '/queue',
     component: 'page-case-queue',
     title: 'Case Queue',

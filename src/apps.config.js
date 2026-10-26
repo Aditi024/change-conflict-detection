@@ -25,8 +25,8 @@ export const apps = [
     variant: 'console',
     icon: 'standard:queue',
     pathPrefix: '/csm',
-    defaultPath: '/csm/queue',
-    pages: ['csmQueue'],
+    defaultPath: '/csm/intelligence',
+    pages: ['csmIntelligence', 'csmQueue'],
   },
   {
     id: 'halden',

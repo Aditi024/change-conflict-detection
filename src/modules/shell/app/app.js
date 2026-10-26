@@ -22,6 +22,7 @@ import PortalServices from 'page/portalServices';
 import CaseRecord from 'page/caseRecord';
 import IncidentRecord from 'page/incidentRecord';
 import CaseQueue from 'page/caseQueue';
+import CaseIntelligence from 'page/caseIntelligence';
 import MajorIncident from 'page/majorIncident';
 import ChildCase from 'page/childCase';
 import HaldenHome from 'page/haldenHome';
@@ -51,6 +52,7 @@ const ROUTE_COMPONENTS = {
     'page-case-record': CaseRecord,
     'page-incident-record': IncidentRecord,
     'page-case-queue': CaseQueue,
+    'page-case-intelligence': CaseIntelligence,
     'page-major-incident': MajorIncident,
     'page-child-case': ChildCase,
     'page-halden-home': HaldenHome,
@@ -59,6 +61,7 @@ const ROUTE_COMPONENTS = {
 
 /** Pages that belong to one demo story; landing on them switches the demo bar to it. */
 const ROUTE_SCENARIOS = {
+    'page-case-intelligence': 'clustering',
     'page-major-incident': 'clustering',
     'page-child-case': 'clustering',
     'page-halden-home': 'clustering',

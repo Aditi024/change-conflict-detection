@@ -1,0 +1,275 @@
+<template lwc:render-mode="light">
+    <div class="c-intel">
+        <header class="c-intel__header">
+            <div class="c-intel__heading">
+                <div class="c-intel__eyebrow">
+                    <span>Halden Customer Care · Case intelligence</span>
+                    <span class="c-live" role="status">
+                        <span class="c-live__dot"></span>
+                        Live
+                    </span>
+                </div>
+                <h1 class="c-intel__title">Real-time case intelligence</h1>
+                <p class="c-intel__subtitle">See patterns form, understand why, and let agents resolve the repeatable work.</p>
+            </div>
+            <div class="c-intel__refresh">
+                <span class="c-muted">Last refreshed {lastRefreshed}</span>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    variant="bare"
+                    alternative-text="Refresh"
+                    title="Refresh"
+                    onclick={handleRefresh}>
+                </lightning-button-icon>
+            </div>
+        </header>
+
+        <section class="c-metrics" aria-label="Summary">
+            <template for:each={metrics} for:item="metric">
+                <div key={metric.id} class="c-metric">
+                    <p class="c-metric__label">{metric.label}</p>
+                    <p class="c-metric__value">{metric.value}</p>
+                    <p class={metric.metaClass}>{metric.meta}</p>
+                </div>
+            </template>
+        </section>
+
+        <section class="c-surface" aria-labelledby="c-intel-live">
+            <div class="c-surface__head">
+                <div>
+                    <h2 class="c-surface__title" id="c-intel-live">Real-time case ingestion</h2>
+                    <p class="c-muted">Live · newest first</p>
+                </div>
+                <lightning-button label="Open Case Queue" variant="base" icon-name="utility:forward" icon-position="right" onclick={handleOpenQueue}></lightning-button>
+            </div>
+            <div class="c-table-scroll">
+                <table class="c-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Score</th>
+                            <th scope="col">Case</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Cluster</th>
+                            <th scope="col">Origin</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col" class="c-table__num">Age</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={liveCases} for:item="row">
+                            <tr key={row.id} class="c-table__row">
+                                <td><span class={row.scoreClass}>{row.scoreLabel}</span></td>
+                                <td class="c-link">{row.number}</td>
+                                <td class="c-table__subject">{row.subject}</td>
+                                <td><span class={row.pillClass}>{row.clusterLabel}</span></td>
+                                <td class="c-muted">{row.channel}</td>
+                                <td>{row.status}</td>
+                                <td><span class={row.priorityClass}>{row.priority}</span></td>
+                                <td class="c-table__num c-muted">{row.age}</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="c-intel__split">
+            <section class="c-surface c-map" aria-labelledby="c-intel-map">
+                <div class="c-surface__head">
+                    <div>
+                        <h2 class="c-surface__title" id="c-intel-map">Live cluster map</h2>
+                        <p class="c-muted">Bubble size shows case volume · pick one to review it</p>
+                    </div>
+                </div>
+                <svg class="c-map__canvas" viewBox="0 0 600 320" role="group" aria-label="Clusters by case volume">
+                    <template for:each={mapBubbles} for:item="bubble">
+                        <g
+                            key={bubble.id}
+                            class={bubble.groupClass}
+                            data-id={bubble.id}
+                            role="button"
+                            tabindex="0"
+                            aria-label={bubble.ariaLabel}
+                            aria-pressed={bubble.ariaPressed}
+                            onclick={handleSelectCluster}
+                            onkeydown={handleBubbleKey}>
+                            <circle lwc:if={bubble.emerging} class="c-map__pulse" cx={bubble.cx} cy={bubble.cy} r={bubble.pulseR}></circle>
+                            <circle class="c-map__circle" cx={bubble.cx} cy={bubble.cy} r={bubble.r}></circle>
+                            <text class="c-map__count" x={bubble.cx} y={bubble.countY} text-anchor="middle">{bubble.count}</text>
+                            <text class="c-map__label" x={bubble.cx} y={bubble.labelY} text-anchor="middle">{bubble.label}</text>
+                        </g>
+                    </template>
+                </svg>
+                <ul class="c-legend">
+                    <template for:each={legend} for:item="item">
+                        <li key={item.id} class="c-legend__item">
+                            <span class={item.dotClass}></span>
+                            <span>{item.label}</span>
+                            <span class="c-muted">{item.meta}</span>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+
+            <section class="c-surface c-detail" aria-label="Cases in cluster" aria-live="polite">
+                <template lwc:if={selected}>
+                    <div class="c-surface__head">
+                        <div>
+                            <h2 class="c-surface__title c-detail__title">
+                                <span class={selectedDotClass}></span>
+                                {selectedTitle}
+                            </h2>
+                            <p class="c-muted">{selected.summary}</p>
+                        </div>
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            variant="bare"
+                            alternative-text="Clear selection"
+                            title="Clear selection"
+                            onclick={handleClearSelection}>
+                        </lightning-button-icon>
+                    </div>
+                    <div class="c-detail__facts">
+                        <span class={selected.statusClass}>{selected.statusLabel}</span>
+                        <span class="c-muted">{selected.matchLabel} match · {selected.severity}</span>
+                    </div>
+                    <div lwc:if={isCheckoutSelected} class="c-callout">
+                        <lightning-icon icon-name="utility:einstein" size="x-small" alternative-text="Agentforce"></lightning-icon>
+                        <p>{incidentNote}</p>
+                    </div>
+                    <ul class="c-case-list">
+                        <template for:each={selectedCases} for:item="item">
+                            <li key={item.id} class="c-case-list__item">
+                                <div class="c-case-list__body">
+                                    <p class="c-case-list__subject">{item.subject}</p>
+                                    <p class="c-muted">{item.meta}</p>
+                                </div>
+                                <span class="c-score">{item.scoreLabel}</span>
+                            </li>
+                        </template>
+                    </ul>
+                    <div class="c-detail__actions">
+                        <lightning-button lwc:if={isCheckoutSelected} label="Review with Agentforce" variant="brand" onclick={handleOpenQueue}></lightning-button>
+                        <lightning-button
+                            lwc:elseif={selected.needsApproval}
+                            label="Approve playbook"
+                            variant="brand"
+                            data-id={selected.id}
+                            onclick={handleApprove}>
+                        </lightning-button>
+                        <lightning-button label="Open in Case Queue" variant="neutral" onclick={handleOpenQueue}></lightning-button>
+                    </div>
+                </template>
+                <div lwc:else class="c-empty">
+                    <lightning-icon icon-name="utility:target" size="small" alternative-text=""></lightning-icon>
+                    <h2 class="c-surface__title">No cluster selected</h2>
+                    <p class="c-muted">Pick a cluster on the map or in the list below to review its cases and act on them.</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="c-surface" aria-labelledby="c-intel-attention">
+            <div class="c-surface__head">
+                <div>
+                    <h2 class="c-surface__title" id="c-intel-attention">Clusters needing attention</h2>
+                    <p class="c-muted">Ranked by business impact · expand a row for its playbook</p>
+                </div>
+            </div>
+            <div class="c-table-scroll">
+                <table class="c-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="c-table__toggle"><span class="slds-assistive-text">Expand</span></th>
+                            <th scope="col">Cluster</th>
+                            <th scope="col" class="c-table__num">Cases</th>
+                            <th scope="col" class="c-table__num">Open</th>
+                            <th scope="col">Velocity (1h)</th>
+                            <th scope="col">Match score</th>
+                            <th scope="col">Agent progress &amp; status</th>
+                        </tr>
+                    </thead>
+                    <template for:each={clusters} for:item="cluster">
+                        <tbody key={cluster.id}>
+                            <tr class={cluster.rowClass}>
+                                <td class="c-table__toggle">
+                                    <lightning-button-icon
+                                        icon-name={cluster.toggleIcon}
+                                        variant="bare"
+                                        alternative-text={cluster.toggleLabel}
+                                        title={cluster.toggleLabel}
+                                        aria-expanded={cluster.ariaExpanded}
+                                        data-id={cluster.id}
+                                        onclick={handleToggleRow}>
+                                    </lightning-button-icon>
+                                </td>
+                                <td>
+                                    <button class="c-cluster-name" data-id={cluster.id} onclick={handleSelectCluster} aria-label={cluster.selectLabel}>
+                                        <span class={cluster.dotClass}></span>
+                                        <span>
+                                            <span class="c-cluster-name__label">{cluster.label}</span>
+                                            <span class="c-muted c-cluster-name__id">{cluster.id} · {cluster.severity}</span>
+                                        </span>
+                                    </button>
+                                </td>
+                                <td class="c-table__num">{cluster.total}</td>
+                                <td class="c-table__num">{cluster.open}</td>
+                                <td>
+                                    <span class={cluster.velocityClass}>{cluster.velocityLabel}</span>
+                                    <span class="c-muted c-velocity__delta">{cluster.velocityDelta}</span>
+                                </td>
+                                <td>
+                                    <div class="c-meter-row">
+                                        <span class="c-meter"><span class={cluster.matchBarClass}></span></span>
+                                        <span class="c-meter-row__value">{cluster.matchLabel}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="c-meter-row">
+                                        <span class="c-meter"><span class={cluster.agentBarClass}></span></span>
+                                        <span class="c-meter-row__value">{cluster.agentLabel}</span>
+                                        <span class={cluster.statusClass}>{cluster.statusLabel}</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr lwc:if={cluster.expanded} class="c-table__expansion">
+                                <td></td>
+                                <td colspan="6">
+                                    <div class="c-playbook">
+                                        <div>
+                                            <p class="c-playbook__title">Agent playbook</p>
+                                            <p class="c-muted">{cluster.agentNote}</p>
+                                        </div>
+                                        <ol class="c-playbook__steps">
+                                            <template for:each={cluster.playbookSteps} for:item="step">
+                                                <li key={step.id} class={step.className}>
+                                                    <lightning-icon icon-name={step.icon} size="xx-small" alternative-text={step.iconLabel}></lightning-icon>
+                                                    <span>{step.text}</span>
+                                                </li>
+                                            </template>
+                                        </ol>
+                                        <div class="c-playbook__actions">
+                                            <lightning-button
+                                                lwc:if={cluster.needsApproval}
+                                                label="Approve and run"
+                                                variant="brand"
+                                                data-id={cluster.id}
+                                                onclick={handleApprove}>
+                                            </lightning-button>
+                                            <lightning-button
+                                                label="Review cases"
+                                                variant="neutral"
+                                                data-id={cluster.id}
+                                                onclick={handleReviewCluster}>
+                                            </lightning-button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                </table>
+            </div>
+        </section>
+    </div>
+</template>
