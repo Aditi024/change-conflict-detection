@@ -1,0 +1,36 @@
+<template>
+    <lightning-card title={title} icon-name="standard:case">
+        <div slot="actions">
+            <lightning-button
+                label="Comment on Related Cases"
+                title="Comment on Related Cases"
+                onclick={handleCompose}>
+            </lightning-button>
+        </div>
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={hasPosts}>
+                <p class="slds-text-body_small slds-m-bottom_x-small">{summary}</p>
+                <template for:each={viewPosts} for:item="post">
+                    <section class="c-post slds-m-bottom_small" key={post.postKey}>
+                        <div class="slds-grid slds-grid_vertical-align-center slds-wrap slds-m-bottom_xx-small">
+                            <lightning-badge label={post.visibilityLabel} class="slds-m-right_x-small"></lightning-badge>
+                            <h3 class="slds-text-heading_small slds-col">{post.heading}</h3>
+                            <span class="slds-text-body_small">{post.counts}</span>
+                        </div>
+                        <lightning-datatable
+                            key-field="id"
+                            aria-label={post.heading}
+                            data={post.rows}
+                            columns={columns}
+                            hide-checkbox-column
+                            resize-column-disabled>
+                        </lightning-datatable>
+                    </section>
+                </template>
+            </template>
+            <p class="slds-text-body_regular slds-p-bottom_small" lwc:else>
+                No comments have been posted to related cases yet.
+            </p>
+        </div>
+    </lightning-card>
+</template>

@@ -104,6 +104,12 @@
                     <lightning-button label="New Note" title="New Note"></lightning-button>
                     <lightning-button label="Edit" title="Edit"></lightning-button>
                     <lightning-button label="Change Owner" title="Change Owner"></lightning-button>
+                    <lightning-button
+                        label="Comment on Related Cases"
+                        title="Comment on Related Cases"
+                        disabled={noRelatedCases}
+                        onclick={handleCommentOnCases}>
+                    </lightning-button>
                     <lightning-button-menu label="New" alternative-text="New" variant="border-filled" menu-alignment="right">
                         <lightning-menu-item label="New Task" value="task"></lightning-menu-item>
                         <lightning-menu-item label="New Note" value="note"></lightning-menu-item>
@@ -191,6 +197,15 @@
                 </div>
 
                 <div class="c-workspace__body c-workspace__body_related" lwc:if={isRelatedTab}>
+                    <div class="slds-scoped-notification slds-theme_success slds-m-bottom_small" role="status" lwc:if={commentToast}>
+                        {commentToast}
+                    </div>
+                    <ui-incident-case-comment-log
+                        class="slds-show slds-m-bottom_small"
+                        posts={commentPosts}
+                        oncompose={handleCommentOnCases}>
+                    </ui-incident-case-comment-log>
+
                     <lightning-card title={affectedCiTitle} icon-name="standard:incident">
                         <div slot="actions">
                             <lightning-button label="Add" title="Add"></lightning-button>

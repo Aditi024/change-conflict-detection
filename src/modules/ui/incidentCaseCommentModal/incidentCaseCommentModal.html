@@ -1,0 +1,75 @@
+<template>
+    <lightning-modal-header label="Comment on Related Cases"></lightning-modal-header>
+    <lightning-modal-body>
+        <p class="slds-text-body_regular slds-m-bottom_small">
+            Write one comment and post it to the cases related to {incidentNumber}.
+        </p>
+
+        <lightning-textarea
+            class="c-comment-body"
+            label="Comment"
+            value={commentBody}
+            max-length={maxLength}
+            message-when-value-missing="Enter a comment to post."
+            onchange={handleBodyChange}
+            required>
+        </lightning-textarea>
+
+        <lightning-radio-group
+                class="c-visibility slds-m-top_small"
+                name="visibility"
+                label="Visibility"
+                type="radio"
+                options={visibilityOptions}
+                value={visibility}
+                onchange={handleVisibilityChange}>
+            </lightning-radio-group>
+        <div
+            id="public-warning"
+            class="slds-scoped-notification slds-scoped-notification_light slds-theme_warning slds-m-top_x-small"
+            role="alert"
+            lwc:if={isPublic}>
+            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+            <span class="slds-m-left_x-small">Customers may see public comments, and notification emails may be sent.</span>
+        </div>
+
+        <div class="slds-m-top_medium">
+            <div class="slds-grid slds-grid_vertical-align-end slds-grid_align-spread">
+                <h2 class="slds-text-heading_small">Related cases</h2>
+                <p class="slds-text-body_small" aria-live="polite" role="status">{selectedSummary}</p>
+            </div>
+            <lightning-input
+                class="slds-m-vertical_x-small"
+                type="search"
+                variant="label-hidden"
+                label="Search related cases"
+                placeholder="Search by case number, subject, status or owner"
+                value={searchTerm}
+                onchange={handleSearch}>
+            </lightning-input>
+            <div class="c-case-table">
+                <lightning-datatable
+                    key-field="id"
+                    aria-label="Related cases to post to"
+                    data={visibleCases}
+                    columns={columns}
+                    selected-rows={selectedIds}
+                    onrowselection={handleRowSelection}
+                    resize-column-disabled>
+                </lightning-datatable>
+            </div>
+            <p class="slds-text-body_small slds-m-top_x-small" lwc:if={noMatches}>No cases match your search.</p>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" title="Cancel" onclick={handleCancel}></lightning-button>
+        <lightning-button
+            class="slds-m-left_x-small"
+            variant="brand"
+            label={postLabel}
+            title={postLabel}
+            disabled={postDisabled}
+            onclick={handlePost}>
+        </lightning-button>
+    </lightning-modal-footer>
+</template>

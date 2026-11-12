@@ -1,4 +1,5 @@
 import { LightningElement } from 'lwc';
+import IncidentCaseCommentModal from 'ui/incidentCaseCommentModal';
 import {
     INCIDENT,
     CUSTOMER,
@@ -43,6 +44,28 @@ function recordField({
         checked,
     };
 }
+
+const CASE_OWNERS = {
+    '00001024': 'Maya Chen',
+    '00001018': 'Dev Patel',
+    '00001021': 'Maya Chen',
+};
+
+// Earlier post so the audit list shows a grouped history, including a failure.
+const SEED_POSTS = [
+    {
+        postKey: 'a1b2c3d4-0001',
+        postedBy: 'Maya Chen',
+        postedDate: 'Today, 09:14',
+        isPublished: false,
+        commentBody: 'Root cause identified in the Bangalore edge router. ETA for fix 18:00 UTC.',
+        rows: [
+            { caseId: '00001024', status: 'Sent', failureReason: '' },
+            { caseId: '00001018', status: 'Sent', failureReason: '' },
+            { caseId: '00001021', status: 'Failed', failureReason: 'Insufficient access' },
+        ],
+    },
+];
 
 const CI_ROW_ACTIONS = [{ label: 'View Service Graph', name: 'view_service_graph' }];
 
@@ -102,6 +125,8 @@ export default class IncidentRecord extends LightningElement {
     workingSectionOpen = true;
     commsSectionOpen = true;
     showServiceGraph = false;
+    commentPosts = SEED_POSTS;
+    commentToast = '';
     _unsub;
 
     connectedCallback() {
@@ -468,6 +493,36 @@ export default class IncidentRecord extends LightningElement {
             this.postBody = AI_DRAFT;
         }
         sendBroadcast();
+    }
+
+    get relatedCaseOptions() {
+        return RELATED_CASES.map((c) => ({ ...c, owner: CASE_OWNERS[c.id] ?? 'Unassigned' }));
+    }
+
+    get noRelatedCases() {
+        return RELATED_CASES.length === 0;
+    }
+
+    async handleCommentOnCases() {
+        const result = await IncidentCaseCommentModal.open({
+            size: 'medium',
+            label: 'Comment on Related Cases',
+            incidentNumber: INCIDENT.number,
+            cases: this.relatedCaseOptions,
+        });
+        if (!result) return;
+        const post = {
+            postKey: `post-${Date.now()}`,
+            postedBy: 'Maya Chen',
+            postedDate: 'Just now',
+            isPublished: result.isPublished,
+            commentBody: result.commentBody,
+            rows: result.caseIds.map((caseId) => ({ caseId, status: 'Sent', failureReason: '' })),
+        };
+        this.commentPosts = [post, ...this.commentPosts];
+        const n = result.caseIds.length;
+        this.commentToast = `Posting to ${n} ${n === 1 ? 'case' : 'cases'}. Progress appears in Related Case Comments.`;
+        this.activeTab = 'related';
     }
 
     handleRowAction(event) {
