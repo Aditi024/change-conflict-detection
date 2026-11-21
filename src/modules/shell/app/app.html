@@ -3,46 +3,22 @@
         <lwc:component lwc:is={componentCtor} onbuilderexit={handleBuilderExit}></lwc:component>
     </template>
 
+    <template lwc:elseif={isStandaloneApp}>
+        <div class="standalone-root">
+            <header class="standalone-root__bar slds-grid slds-grid_vertical-align-center">
+                <lightning-icon icon-name={standaloneIcon} size="small" alternative-text=""></lightning-icon>
+                <span class="slds-text-heading_small slds-m-left_x-small">{standaloneLabel}</span>
+            </header>
+            <main class="standalone-root__main">
+                <lwc:component lwc:is={componentCtor}></lwc:component>
+            </main>
+        </div>
+    </template>
+
     <template lwc:elseif={showDemoChrome}>
         <div class="demo-frame">
-            <ui-demo-bar
-                scenario={currentScenario}
-                persona={currentPersonaId}
-                onscenarioselect={handleScenarioSelect}
-                onpersonaselect={handlePersonaSelect}>
-            </ui-demo-bar>
             <div class="demo-frame__body">
-                <template lwc:if={isPortalApp}>
-                    <div class="portal-root">
-                        <a href="#portal-main" class="slds-assistive-text">Skip to main content</a>
-                        <div class="portal-stage">
-                            <ui-portal-header
-                                brand-name={portalBrand.name}
-                                brand-icon={portalBrand.icon}
-                                home-page={portalBrand.homePage}
-                                customer-name={currentPersonaName}
-                                current-page={currentNavPage}
-                                nav-items={navItems}
-                                onnavigate={handleNavNavigate}>
-                            </ui-portal-header>
-                            <div class="portal-toast-slot" lwc:if={isApexPortal}>
-                                <ui-case-toast></ui-case-toast>
-                            </div>
-                            <main id="portal-main" class="portal-main">
-                                <lwc:component lwc:is={componentCtor}></lwc:component>
-                            </main>
-                            <footer class="portal-footer">
-                                <a href="#privacy">Privacy Notice</a>
-                                <span class="portal-footer__rule" aria-hidden="true"></span>
-                                <a href="#cookies">Cookie Settings</a>
-                                <span class="portal-footer__rule" aria-hidden="true"></span>
-                                <a href="#contact">Contact Us</a>
-                            </footer>
-                        </div>
-                        <ui-help-agent lwc:if={isApexPortal}></ui-help-agent>
-                    </div>
-                </template>
-                <template lwc:else>
+                <template lwc:if={showDemoChrome}>
                     <div class={rootClass}>
                         <ui-vertical-nav
                             lwc:if={isVerticalNavOn}

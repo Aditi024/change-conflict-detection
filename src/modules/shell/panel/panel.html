@@ -8,14 +8,6 @@
             alternative-text="Unpin panel"
             title="Unpin panel">
         </lightning-button-icon>
-        <ui-cluster-agent-panel
-            lwc:if={showAgentforcePanel}
-            cluster={cluster}
-            cases={clusterCases}
-            incident={incident}
-            incident-manager={incidentManager}
-            oncreateincident={handleCreateIncident} oncontinuemonitoring={handleClosePanel}>
-        </ui-cluster-agent-panel>
-        <template lwc:else>{panelContent}</template>
+        <p class="slds-p-around_medium">{panelContent}</p>
     </ui-panel>
 </template>

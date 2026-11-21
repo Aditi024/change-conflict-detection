@@ -9,24 +9,8 @@ import {
     DEFAULT_APP_ID,
 } from '../../../apps.config';
 import { toggleSLDS, activeSLDSVersion, STORAGE_KEY_SLDS_VERSION } from '../../../build/slds-loader';
-import Home from 'page/home';
-import IconTest from 'page/iconTest';
-import Contacts from 'page/contacts';
-import ContactDetail from 'page/contactDetail';
-import Builder from 'page/builder';
 import NotFound from 'page/notFound';
-import PortalHome from 'page/portalHome';
-import PortalTickets from 'page/portalTickets';
-import PortalKnowledge from 'page/portalKnowledge';
-import PortalServices from 'page/portalServices';
-import CaseRecord from 'page/caseRecord';
 import IncidentRecord from 'page/incidentRecord';
-import CaseQueue from 'page/caseQueue';
-import CaseIntelligence from 'page/caseIntelligence';
-import MajorIncident from 'page/majorIncident';
-import ChildCase from 'page/childCase';
-import HaldenHome from 'page/haldenHome';
-import HaldenHelp from 'page/haldenHelp';
 import {
     PERSONAS,
     SCENARIOS,
@@ -36,27 +20,10 @@ import {
     CUSTOMER,
     INCIDENT,
 } from 'data/demo';
-import { CHILD_CASE, COMPANY, getClusterIncident } from 'data/cluster';
 
 /** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
-    'page-home': Home,
-    'page-icon-test': IconTest,
-    'page-contacts': Contacts,
-    'page-contact-detail': ContactDetail,
-    'page-builder': Builder,
-    'page-portal-home': PortalHome,
-    'page-portal-tickets': PortalTickets,
-    'page-portal-knowledge': PortalKnowledge,
-    'page-portal-services': PortalServices,
-    'page-case-record': CaseRecord,
     'page-incident-record': IncidentRecord,
-    'page-case-queue': CaseQueue,
-    'page-case-intelligence': CaseIntelligence,
-    'page-major-incident': MajorIncident,
-    'page-child-case': ChildCase,
-    'page-halden-home': HaldenHome,
-    'page-halden-help': HaldenHelp,
 };
 
 /** Pages that belong to one demo story; landing on them switches the demo bar to it. */
@@ -132,12 +99,25 @@ export default class App extends LightningElement {
         return this.currentAppVariant === 'builder';
     }
 
+    /** A self-contained prototype: no demo bar, global header or other apps' tabs. */
+    get isStandaloneApp() {
+        return this.currentAppVariant === 'standalone';
+    }
+
+    get standaloneIcon() {
+        return getAppById(this._currentApp)?.icon ?? 'standard:case';
+    }
+
+    get standaloneLabel() {
+        return getAppById(this._currentApp)?.label ?? '';
+    }
+
     get isPortalApp() {
         return this.currentAppVariant === 'portal';
     }
 
     get showDemoChrome() {
-        return !this.isBuilderApp;
+        return !this.isBuilderApp && !this.isStandaloneApp;
     }
 
     /** A story can have two personas in one app (Maya and Lena), so the persona whose page is open wins. */
@@ -157,7 +137,7 @@ export default class App extends LightningElement {
 
     get portalBrand() {
         return this._currentApp === 'halden'
-            ? { name: COMPANY.name, icon: 'utility:home', homePage: 'haldenHome' }
+            ? { name: 'Support', icon: 'utility:home', homePage: 'home' }
             : { name: 'Apex Fiber', icon: 'utility:world', homePage: 'portalHome' };
     }
 
@@ -220,26 +200,6 @@ export default class App extends LightningElement {
 
     get workspaceTabs() {
         const askActive = this.askOpen && this._askActive;
-        if (this._currentApp === 'csm') {
-            const queueTab = { id: 'queue', label: COMPANY.queue, icon: 'standard:queue', active: true };
-            if (this.currentPersonaId !== 'lena') return [queueTab];
-            return [
-                { id: 'case', label: `${CHILD_CASE.number} · ${CHILD_CASE.contact}`, icon: 'standard:case', active: true },
-                { ...queueTab, active: false },
-            ];
-        }
-        if (this.currentPersonaId === 'raj') {
-            const incident = getClusterIncident();
-            return [
-                {
-                    id: 'incident',
-                    label: `${incident.number} · ${COMPANY.storefront} checkout`,
-                    icon: 'standard:incident',
-                    active: !askActive,
-                },
-                { id: 'queue', label: 'Incident Queue', icon: 'standard:queue', active: false },
-            ];
-        }
         const recordTab =
             this._currentApp === 'itsm'
                 ? {

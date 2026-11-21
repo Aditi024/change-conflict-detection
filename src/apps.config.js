@@ -5,7 +5,7 @@
  *   id          - Stable identifier used in storage and events
  *   label       - Display name shown in the App Launcher (waffle)
  *   variant     - Navigation layout: "standard" (tabs), "console" (object switcher),
- *                 "portal" (Experience Cloud chrome), or "builder"
+ *                 "portal" (Experience Cloud chrome), "standalone" (page only, no demo chrome), or "builder"
  *   pathPrefix  - URL prefix that scopes the app's routes (e.g. /app, /console)
  *   defaultPath - Where to land when the app is opened from the App Launcher
  *   pages       - Ordered list of navPage ids (from routes.config.js) the app
@@ -20,42 +20,6 @@ export const APP_STORAGE_KEY = 'shell-current-app';
 
 export const apps = [
   {
-    id: 'csm',
-    label: 'Halden Customer Care',
-    variant: 'console',
-    icon: 'standard:queue',
-    pathPrefix: '/csm',
-    defaultPath: '/csm/intelligence',
-    pages: ['csmIntelligence', 'csmQueue'],
-  },
-  {
-    id: 'halden',
-    label: 'Halden Home Support',
-    variant: 'portal',
-    icon: 'utility:home',
-    pathPrefix: '/halden',
-    defaultPath: '/halden',
-    pages: ['haldenHome', 'haldenHelp'],
-  },
-  {
-    id: 'portal',
-    label: 'Apex Fiber Portal',
-    variant: 'portal',
-    icon: 'utility:world',
-    pathPrefix: '/portal',
-    defaultPath: '/portal',
-    pages: ['portalHome', 'portalTickets', 'portalServices', 'portalKnowledge'],
-  },
-  {
-    id: 'service',
-    label: 'Service Console',
-    variant: 'console',
-    icon: 'standard:service_console',
-    pathPrefix: '/service',
-    defaultPath: '/service/major-incident',
-    pages: ['serviceMajorIncident', 'serviceCase'],
-  },
-  {
     id: 'itsm',
     label: 'Agentic IT Service Desk',
     variant: 'console',
@@ -64,36 +28,9 @@ export const apps = [
     defaultPath: '/itsm/incidents',
     pages: ['incidentRecord'],
   },
-  {
-    id: 'standard',
-    label: 'Standard App',
-    variant: 'standard',
-    icon: 'utility:home',
-    pathPrefix: '/app',
-    defaultPath: '/app',
-    pages: ['home', 'icons', 'contacts'],
-  },
-  {
-    id: 'console',
-    label: 'Console App',
-    variant: 'console',
-    icon: 'utility:layout',
-    pathPrefix: '/console',
-    defaultPath: '/console',
-    pages: ['home', 'icons', 'contacts'],
-  },
-  {
-    id: 'builder',
-    label: 'Builder',
-    variant: 'builder',
-    icon: 'utility:builder',
-    pathPrefix: '/builder',
-    defaultPath: '/builder',
-    pages: [],
-  },
 ];
 
-export const DEFAULT_APP_ID = 'csm';
+export const DEFAULT_APP_ID = 'itsm';
 
 export function getAppById(id) {
   return apps.find((a) => a.id === id) ?? null;

@@ -1,41 +1,39 @@
 <template>
-    <lightning-modal-header label="Comment on Related Cases"></lightning-modal-header>
+    <lightning-modal-header label="New Case Comment"></lightning-modal-header>
     <lightning-modal-body>
-        <p class="slds-text-body_regular slds-m-bottom_small">
-            Write one comment and post it to the cases related to {incidentNumber}.
-        </p>
-
+        <h2 class="c-section-header slds-text-heading_small">Case Comment</h2>
         <lightning-textarea
-            class="c-comment-body"
-            label="Comment"
+            class="c-comment-body c-comment-editor slds-m-top_small"
+            label="Case Comment"
+            variant="label-hidden"
             value={commentBody}
             max-length={maxLength}
             message-when-value-missing="Enter a comment to post."
             onchange={handleBodyChange}
             required>
         </lightning-textarea>
+        <p class="slds-text-body_small slds-m-top_xx-small">Posted to the cases related to {incidentNumber}.</p>
 
-        <lightning-radio-group
-                class="c-visibility slds-m-top_small"
-                name="visibility"
-                label="Visibility"
-                type="radio"
-                options={visibilityOptions}
-                value={visibility}
-                onchange={handleVisibilityChange}>
-            </lightning-radio-group>
+        <h2 class="c-section-header slds-text-heading_small slds-m-top_medium">Comment Sharing Options</h2>
+        <div class="slds-m-top_small">
+            <lightning-input type="checkbox" label="Public" name="public" checked={isPublic} onchange={handleShareChange}></lightning-input>
+            <lightning-input type="checkbox" label="Internal" name="internal" checked={isInternal} onchange={handleShareChange}></lightning-input>
+        </div>
         <div
-            id="public-warning"
-            class="slds-scoped-notification slds-scoped-notification_light slds-theme_warning slds-m-top_x-small"
+            class="slds-scoped-notification slds-theme_warning slds-media slds-media_center slds-m-top_small"
             role="alert"
             lwc:if={isPublic}>
-            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
-            <span class="slds-m-left_x-small">Customers may see public comments, and notification emails may be sent.</span>
+            <div class="slds-media__figure">
+                <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+            </div>
+            <div class="slds-media__body">
+                <p>Customers may see public comments, and notification emails may be sent.</p>
+            </div>
         </div>
 
         <div class="slds-m-top_medium">
-            <div class="slds-grid slds-grid_vertical-align-end slds-grid_align-spread">
-                <h2 class="slds-text-heading_small">Related cases</h2>
+            <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread c-section-header">
+                <h2 class="slds-text-heading_small">Related Cases</h2>
                 <p class="slds-text-body_small" aria-live="polite" role="status">{selectedSummary}</p>
             </div>
             <lightning-input
@@ -66,7 +64,7 @@
         <lightning-button
             class="slds-m-left_x-small"
             variant="brand"
-            label={postLabel}
+            label="Save"
             title={postLabel}
             disabled={postDisabled}
             onclick={handlePost}>

@@ -1,38 +1,7 @@
 import { LightningElement, api } from 'lwc';
-import {
-    CLUSTER,
-    CLUSTER_CASES,
-    MAJOR_INCIDENT_MANAGER,
-    getClusterIncident,
-    proposeClusterIncident,
-    subscribeClusterIncident,
-} from 'data/cluster';
-import Toast from 'lightning/toast';
-import ProposeIncidentModal from 'ui/proposeIncidentModal';
-
 export default class Panel extends LightningElement {
     static renderMode = 'light';
     @api selectedPanel = 'agentforce_panel';
-
-    cluster = CLUSTER;
-    clusterCases = CLUSTER_CASES;
-    incidentManager = MAJOR_INCIDENT_MANAGER;
-    incident = getClusterIncident();
-    _unsub;
-
-    connectedCallback() {
-        this._unsub = subscribeClusterIncident((incident) => {
-            this.incident = incident;
-        });
-    }
-
-    disconnectedCallback() {
-        this._unsub?.();
-    }
-
-    get showAgentforcePanel() {
-        return this.selectedPanel === 'agentforce_panel';
-    }
 
     get showTrailheadPanel() {
         return this.selectedPanel === 'trailhead_panel';
@@ -64,22 +33,6 @@ export default class Panel extends LightningElement {
             'settings_panel': 'Settings panel content'
         };
         return content[this.selectedPanel] || 'A panel body accepts any layout or component';
-    }
-
-    async handleCreateIncident() {
-        const incident = await ProposeIncidentModal.open({
-            size: 'medium',
-            label: 'New Incident',
-            cluster: this.cluster,
-            cases: this.clusterCases
-        });
-        if (incident) {
-            proposeClusterIncident(incident);
-            Toast.show({
-                label: `Incident "${getClusterIncident().number}" was created.`,
-                variant: 'success',
-            });
-        }
     }
 
     handleClosePanel() {

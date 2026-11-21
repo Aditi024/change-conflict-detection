@@ -20,7 +20,7 @@ export default class IncidentCaseCommentModal extends LightningModal {
     @api cases = [];
 
     commentBody = '';
-    visibility = 'internal';
+    visibility = '';
     searchTerm = '';
     _selected;
     maxLength = MAX_LENGTH;
@@ -47,15 +47,12 @@ export default class IncidentCaseCommentModal extends LightningModal {
         return this.visibleCases.length === 0;
     }
 
-    get visibilityOptions() {
-        return [
-            { label: 'Internal', value: 'internal' },
-            { label: 'Public', value: 'public' },
-        ];
-    }
-
     get isPublic() {
         return this.visibility === 'public';
+    }
+
+    get isInternal() {
+        return this.visibility === 'internal';
     }
 
     get selectedCount() {
@@ -72,15 +69,17 @@ export default class IncidentCaseCommentModal extends LightningModal {
     }
 
     get postDisabled() {
-        return this.selectedCount === 0;
+        return this.selectedCount === 0 || !this.visibility;
     }
 
     handleBodyChange(event) {
         this.commentBody = event.detail.value;
     }
 
-    handleVisibilityChange(event) {
-        this.visibility = event.detail.value;
+    handleShareChange(event) {
+        // Public and Internal are one choice; nothing is selected until the user picks one.
+        const { name, checked } = event.target;
+        this.visibility = checked ? name : '';
     }
 
     handleSearch(event) {
