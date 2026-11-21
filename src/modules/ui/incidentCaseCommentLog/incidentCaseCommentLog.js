@@ -31,16 +31,25 @@ export default class IncidentCaseCommentLog extends LightningElement {
     get viewPosts() {
         return this.posts.map((p) => {
             const sent = p.rows.filter((r) => r.status === 'Sent').length;
-            const failed = p.rows.length - sent;
+            const queued = p.rows.filter((r) => r.status === 'Queued').length;
+            const failed = p.rows.length - sent - queued;
+            const audience = p.isPublished ? 'External, published to Case Contacts' : 'Internal, agents only';
             const preview = p.commentBody.length > 80 ? `${p.commentBody.slice(0, 80)}…` : p.commentBody;
             return {
                 postKey: p.postKey,
                 visibilityLabel: p.isPublished ? 'Public' : 'Internal',
                 heading: `${p.postedBy} · ${p.postedDate}`,
-                counts: `${sent} sent${failed ? `, ${failed} failed` : ''}`,
+                counts: `${sent} sent${queued ? `, ${queued} queued` : ''}${failed ? `, ${failed} failed` : ''}`,
+                audit: `${audience} · ${p.rows.length} Cases · Post ID ${p.postKey}`,
+                isPosting: queued > 0,
+                progress: Math.round((sent / p.rows.length) * 100),
                 rows: p.rows.map((r) => ({ ...r, id: `${p.postKey}-${r.caseId}`, preview })),
             };
         });
+    }
+
+    handleViewOutcome(event) {
+        this.dispatchEvent(new CustomEvent('viewoutcome', { detail: { postKey: event.target.dataset.postKey } }));
     }
 
     handleCompose() {

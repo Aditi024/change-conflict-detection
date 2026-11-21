@@ -1,0 +1,10 @@
+<template lwc:render-mode="light">
+    <nav class="c-demo-bar" aria-label="Demo view">
+        <span class="c-demo-bar__kicker">Demo view</span>
+        <template for:each={views} for:item="v">
+            <button key={v.id} class={v.className} type="button" data-id={v.id} aria-pressed={v.pressed} onclick={handleClick}>
+                {v.label}
+            </button>
+        </template>
+    </nav>
+</template>

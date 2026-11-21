@@ -1,0 +1,19 @@
+.c-portal {
+    min-height: 100%;
+    background-color: var(--slds-g-color-surface-2, #f3f3f3);
+}
+
+.c-portal__bar {
+    height: 3.5rem;
+    color: var(--slds-g-color-on-accent-1, #fff);
+    background-color: var(--slds-g-color-accent-container-3, #032d60);
+}
+
+.c-portal__empty {
+    border: var(--slds-g-sizing-border-1, 1px) dashed var(--slds-g-color-border-2, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-2, 0.5rem);
+}
+
+.c-portal__post {
+    border-top: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #e5e5e5);
+}

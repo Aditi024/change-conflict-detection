@@ -15,6 +15,10 @@
         </div>
     </template>
 
+    <template lwc:elseif={isPortalView}>
+        <lwc:component lwc:is={componentCtor}></lwc:component>
+    </template>
+
     <template lwc:elseif={showDemoChrome}>
         <div class="demo-frame">
             <div class="demo-frame__body">
@@ -88,4 +92,5 @@
             </div>
         </div>
     </template>
+    <ui-demo-bar view={demoView} onviewselect={handleViewSelect}></ui-demo-bar>
 </template>

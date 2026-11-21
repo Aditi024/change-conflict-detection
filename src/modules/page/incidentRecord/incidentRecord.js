@@ -1,5 +1,6 @@
 import { LightningElement } from 'lwc';
 import IncidentCaseCommentModal from 'ui/incidentCaseCommentModal';
+import CaseCommentOutcomeModal from 'ui/caseCommentOutcomeModal';
 import {
     INCIDENT,
     CUSTOMER,
@@ -14,6 +15,7 @@ import {
     markDraftReady,
     sendBroadcast,
 } from 'data/demo';
+import { INCIDENT_AUTHOR, getPosts, subscribePosts, addPost, runBatches } from 'data/caseComments';
 
 function recordField({
     id,
@@ -46,26 +48,10 @@ function recordField({
 }
 
 const CASE_OWNERS = {
-    '00001024': 'Maya Chen',
+    '00001024': 'Rebecca Stone',
     '00001018': 'Dev Patel',
-    '00001021': 'Maya Chen',
+    '00001021': 'Rebecca Stone',
 };
-
-// Earlier post so the audit list shows a grouped history, including a failure.
-const SEED_POSTS = [
-    {
-        postKey: 'a1b2c3d4-0001',
-        postedBy: 'Maya Chen',
-        postedDate: 'Today, 09:14',
-        isPublished: false,
-        commentBody: 'Root cause identified in the Bangalore edge router. ETA for fix 18:00 UTC.',
-        rows: [
-            { caseId: '00001024', status: 'Sent', failureReason: '' },
-            { caseId: '00001018', status: 'Sent', failureReason: '' },
-            { caseId: '00001021', status: 'Failed', failureReason: 'Insufficient access' },
-        ],
-    },
-];
 
 const CI_ROW_ACTIONS = [{ label: 'View Service Graph', name: 'view_service_graph' }];
 
@@ -125,17 +111,22 @@ export default class IncidentRecord extends LightningElement {
     workingSectionOpen = true;
     commsSectionOpen = true;
     showServiceGraph = false;
-    commentPosts = SEED_POSTS;
+    commentPosts = getPosts();
     commentToast = '';
     _unsub;
 
     connectedCallback() {
         this._unsub = subscribe(() => this._sync());
+        this._unsubPosts = subscribePosts((posts) => {
+            this.commentPosts = posts;
+        });
+        this.commentPosts = getPosts();
         this._sync();
     }
 
     disconnectedCallback() {
         this._unsub?.();
+        this._unsubPosts?.();
     }
 
     _sync() {
@@ -513,16 +504,48 @@ export default class IncidentRecord extends LightningElement {
         if (!result) return;
         const post = {
             postKey: `post-${Date.now()}`,
-            postedBy: 'Maya Chen',
+            postedBy: INCIDENT_AUTHOR,
             postedDate: 'Just now',
             isPublished: result.isPublished,
             commentBody: result.commentBody,
-            rows: result.caseIds.map((caseId) => ({ caseId, status: 'Sent', failureReason: '' })),
+            rows: result.caseIds.map((caseId) => ({ caseId, status: 'Queued', failureReason: '' })),
         };
-        this.commentPosts = [post, ...this.commentPosts];
+        addPost(post);
         const n = result.caseIds.length;
-        this.commentToast = `Posting to ${n} ${n === 1 ? 'case' : 'cases'}. Progress appears in Related Case Comments.`;
+        this.commentToast = `Posting to ${n} ${n === 1 ? 'case' : 'cases'} in batches. Progress appears in Related Case Comments.`;
         this.activeTab = 'related';
+        runBatches(post.postKey, (done) => {
+            this.commentToast = done.isPublished
+                ? `Posted to ${n} ${n === 1 ? 'case' : 'cases'}. Case Contacts see it in the portal and by email. Logged in Communications.`
+                : `Posted to ${n} ${n === 1 ? 'case' : 'cases'} as an internal comment. Logged in Communications.`;
+        });
+    }
+
+    get caseUpdates() {
+        return this.commentPosts
+            .filter((p) => p.rows.some((r) => r.status === 'Sent'))
+            .map((p) => ({
+                key: p.postKey,
+                label: p.isPublished ? 'External' : 'Internal',
+                meta: `${p.postedBy} · ${p.postedDate} · ${p.rows.length} Cases`,
+                body: p.commentBody,
+            }));
+    }
+
+    get hasCaseUpdates() {
+        return this.caseUpdates.length > 0;
+    }
+
+    async handleViewOutcome(event) {
+        const post = this.commentPosts.find((p) => p.postKey === event.detail.postKey);
+        if (!post) return;
+        await CaseCommentOutcomeModal.open({
+            size: 'medium',
+            label: 'After the comment is posted',
+            incidentNumber: INCIDENT.number,
+            post,
+            cases: this.relatedCaseOptions,
+        });
     }
 
     handleRowAction(event) {

@@ -101,24 +101,14 @@
                     </div>
                 </div>
                 <div class="c-record-head__actions">
-                    <lightning-button label="New Note" title="New Note"></lightning-button>
                     <lightning-button label="Edit" title="Edit"></lightning-button>
                     <lightning-button label="Change Owner" title="Change Owner"></lightning-button>
                     <lightning-button
-                        label="Comment on Related Cases"
+                        label="Comment on Cases"
                         title="Comment on Related Cases"
                         disabled={noRelatedCases}
                         onclick={handleCommentOnCases}>
                     </lightning-button>
-                    <lightning-button-menu label="New" alternative-text="New" variant="border-filled" menu-alignment="right">
-                        <lightning-menu-item label="New Task" value="task"></lightning-menu-item>
-                        <lightning-menu-item label="New Note" value="note"></lightning-menu-item>
-                    </lightning-button-menu>
-                    <lightning-button-menu label="Associate" alternative-text="Associate" variant="border-filled" menu-alignment="right">
-                        <lightning-menu-item label="Associate Account" value="account"></lightning-menu-item>
-                        <lightning-menu-item label="Associate Asset" value="asset"></lightning-menu-item>
-                        <lightning-menu-item label="Associate Case" value="case"></lightning-menu-item>
-                    </lightning-button-menu>
                 </div>
             </div>
 
@@ -203,7 +193,8 @@
                     <ui-incident-case-comment-log
                         class="slds-show slds-m-bottom_small"
                         posts={commentPosts}
-                        oncompose={handleCommentOnCases}>
+                        oncompose={handleCommentOnCases}
+                        onviewoutcome={handleViewOutcome}>
                     </ui-incident-case-comment-log>
 
                     <lightning-card title={affectedCiTitle} icon-name="standard:incident">
@@ -336,6 +327,18 @@
                         </lightning-card>
 
                         <lightning-card title="All Communications" class="slds-m-top_small">
+                            <ul class="slds-p-horizontal_medium" lwc:if={hasCaseUpdates}>
+                                <template for:each={caseUpdates} for:item="update">
+                                    <li class="slds-m-bottom_small" key={update.key}>
+                                        <div class="slds-grid slds-grid_vertical-align-center">
+                                            <lightning-badge label="Case Update" class="slds-m-right_x-small"></lightning-badge>
+                                            <lightning-badge label={update.label}></lightning-badge>
+                                        </div>
+                                        <p class="slds-text-body_small">{update.meta}</p>
+                                        <p>{update.body}</p>
+                                    </li>
+                                </template>
+                            </ul>
                             <div class="slds-p-horizontal_medium slds-p-bottom_medium">
                                 <p class="slds-text-title_caps">#allaccount names</p>
                                 <p class="slds-text-body_regular slds-m-top_x-small">{postedCopy}</p>

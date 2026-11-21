@@ -1,0 +1,57 @@
+<template lwc:render-mode="light">
+    <div class="c-case slds-grid slds-gutters_small slds-p-around_small">
+        <div class="slds-col slds-size_1-of-4">
+            <lightning-card title="Case Details" icon-name="standard:case">
+                <div class="slds-p-horizontal_small">
+                    <lightning-input type="text" label="Case Number" value={caseRecord.id} read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Subject" value={caseRecord.subject} read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Status" value={caseRecord.status} read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Account Name" value={caseRecord.account} read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Case Contact" value={caseRecord.contact} read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Case Owner" value="Rebecca Stone" read-only variant="label-stacked"></lightning-input>
+                </div>
+            </lightning-card>
+        </div>
+        <div class="slds-col slds-size_2-of-4">
+            <lightning-card title={caseRecord.subject} icon-name="standard:case">
+                <div class="slds-p-horizontal_small">
+                    <h2 class="slds-text-heading_small slds-m-bottom_x-small">Feed</h2>
+                    <lightning-textarea label="Write a comment" placeholder="Write a comment..." variant="label-hidden"></lightning-textarea>
+                    <div class="slds-m-top_x-small slds-text-align_right">
+                        <lightning-button variant="brand" label="Save"></lightning-button>
+                    </div>
+                    <p lwc:if={hasUpdates} class="slds-text-title slds-m-top_small">
+                        Updates from {incident.number} appear here. Replies stay on this Case.
+                    </p>
+                    <div lwc:else class="c-case__empty slds-m-top_small slds-p-around_small slds-text-align_center">
+                        No update from {incident.number} yet. Post one from the Incident (switch to Incident · Maria).
+                    </div>
+                    <ul class="slds-m-top_small">
+                        <template for:each={updates} for:item="u">
+                            <li key={u.key} class="c-case__post slds-p-vertical_small">
+                                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                                    <lightning-icon icon-name="standard:incident" size="small" alternative-text=""></lightning-icon>
+                                    <span class="slds-text-title_bold slds-m-horizontal_x-small">{u.from}</span>
+                                    <span class={u.badgeClass}>{u.badge}</span>
+                                </div>
+                                <p class="slds-text-body_small">{u.meta}</p>
+                                <p class="slds-m-top_xx-small">{u.body}</p>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </lightning-card>
+        </div>
+        <div class="slds-col slds-size_1-of-4">
+            <lightning-card title="Related Incident" icon-name="standard:incident">
+                <div class="slds-p-horizontal_small">
+                    <p class="slds-text-link">{incident.number}</p>
+                    <p class="slds-m-bottom_small">{incident.title}</p>
+                    <lightning-input type="text" label="Direction" value="Incident to Case only" read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Replies on this Case" value="Stay on this Case" read-only variant="label-stacked"></lightning-input>
+                    <lightning-input type="text" label="Incident edits and deletes" value="Not propagated" read-only variant="label-stacked"></lightning-input>
+                </div>
+            </lightning-card>
+        </div>
+    </div>
+</template>

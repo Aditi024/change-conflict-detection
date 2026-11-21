@@ -1,12 +1,5 @@
 <template>
     <lightning-card title={title} icon-name="standard:case">
-        <div slot="actions">
-            <lightning-button
-                label="Comment on Related Cases"
-                title="Comment on Related Cases"
-                onclick={handleCompose}>
-            </lightning-button>
-        </div>
         <div class="slds-p-horizontal_small">
             <template lwc:if={hasPosts}>
                 <p class="slds-text-body_small slds-m-bottom_x-small">{summary}</p>
@@ -17,6 +10,17 @@
                             <h3 class="slds-text-heading_small slds-col">{post.heading}</h3>
                             <span class="slds-text-body_small">{post.counts}</span>
                         </div>
+                        <p class="slds-text-body_small slds-m-bottom_x-small">{post.audit}</p>
+                        <lightning-progress-bar value={post.progress} size="small" class="slds-m-bottom_x-small" lwc:if={post.isPosting}></lightning-progress-bar>
+                        <lightning-button
+                            class="slds-show slds-m-bottom_x-small"
+                            variant="base"
+                            label="See what the customer gets"
+                            title="See what the customer gets"
+                            data-post-key={post.postKey}
+                            disabled={post.isPosting}
+                            onclick={handleViewOutcome}>
+                        </lightning-button>
                         <lightning-datatable
                             key-field="id"
                             aria-label={post.heading}

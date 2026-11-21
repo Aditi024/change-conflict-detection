@@ -22,5 +22,18 @@ export const routes = [
     navLabel: 'Incidents',
     app: 'itsm',
   },
+  {
+    path: '/case',
+    component: 'page-case-record',
+    title: 'Case 00001024',
+    navHighlight: 'incidentRecord',
+    app: 'itsm',
+  },
+  {
+    path: '/portal',
+    component: 'page-customer-portal',
+    title: 'Acme Payments Support',
+    navHighlight: 'incidentRecord',
+    app: 'itsm',
+  },
 ];
-

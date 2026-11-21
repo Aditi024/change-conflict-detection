@@ -11,19 +11,23 @@ import {
 import { toggleSLDS, activeSLDSVersion, STORAGE_KEY_SLDS_VERSION } from '../../../build/slds-loader';
 import NotFound from 'page/notFound';
 import IncidentRecord from 'page/incidentRecord';
+import CaseRecord from 'page/caseRecord';
+import CustomerPortal from 'page/customerPortal';
+import 'ui/demoBar';
 import {
     PERSONAS,
     SCENARIOS,
     personaForApp,
     scenarioForApp,
-    CASE_RECORD,
-    CUSTOMER,
+    RELATED_CASES,
     INCIDENT,
 } from 'data/demo';
 
 /** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
     'page-incident-record': IncidentRecord,
+    'page-case-record': CaseRecord,
+    'page-customer-portal': CustomerPortal,
 };
 
 /** Pages that belong to one demo story; landing on them switches the demo bar to it. */
@@ -33,7 +37,6 @@ const ROUTE_SCENARIOS = {
     'page-child-case': 'clustering',
     'page-halden-home': 'clustering',
     'page-halden-help': 'clustering',
-    'page-case-record': 'reactive',
 };
 
 /** Derived from routes.config: component name → nav page id (includes navHighlight for child routes) */
@@ -121,7 +124,30 @@ export default class App extends LightningElement {
     }
 
     /** A story can have two personas in one app (Maya and Lena), so the persona whose page is open wins. */
+    /** Demo view: 'incident' (Maria), 'case' (Rebecca) or 'portal' (Michael), from the open route. */
+    get demoView() {
+        const name = this.route?.component;
+        if (name === 'page-case-record') return 'case';
+        if (name === 'page-customer-portal') return 'portal';
+        return 'incident';
+    }
+
+    get isPortalView() {
+        return this.demoView === 'portal';
+    }
+
+    handleViewSelect(event) {
+        const view = event.detail?.view;
+        const path = { incident: '/itsm/incidents', case: '/itsm/case', portal: '/itsm/portal' }[view];
+        if (path) navigate(path);
+    }
+
     get currentPersona() {
+        const byView = {
+            incident: { id: 'maria', name: 'Maria Chen', initials: 'MC', firstName: 'Maria' },
+            case: { id: 'rebecca', name: 'Rebecca Stone', initials: 'RS', firstName: 'Rebecca' },
+        }[this.demoView];
+        if (byView) return byView;
         const app = getAppById(this._currentApp);
         const routePath = this.route ? `${app?.pathPrefix ?? ''}${this.route.path === '/' ? '' : this.route.path}` : '';
         const story = SCENARIOS.find((item) => item.id === this.currentScenario);
@@ -201,7 +227,7 @@ export default class App extends LightningElement {
     get workspaceTabs() {
         const askActive = this.askOpen && this._askActive;
         const recordTab =
-            this._currentApp === 'itsm'
+            this.demoView === 'incident'
                 ? {
                       id: 'incident',
                       label: `${INCIDENT.number} · ${INCIDENT.title}`,
@@ -210,7 +236,7 @@ export default class App extends LightningElement {
                   }
                 : {
                       id: 'case',
-                      label: `${CASE_RECORD.number} · ${CUSTOMER.name}`,
+                      label: `${RELATED_CASES[0].id} · ${RELATED_CASES[0].contact}`,
                       icon: 'standard:case',
                       active: !askActive,
                   };
@@ -218,7 +244,7 @@ export default class App extends LightningElement {
             recordTab,
             {
                 id: 'queue',
-                label: this._currentApp === 'itsm' ? 'Incident Queue' : 'Case Queue',
+                label: this.demoView === 'incident' ? 'Incident Queue' : 'Case Queue',
                 icon: 'standard:queue',
                 active: false,
             },

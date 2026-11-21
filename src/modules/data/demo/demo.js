@@ -383,7 +383,7 @@ export const RELATED_CASES = [
         id: '00001024',
         subject: 'Total Internet Outage at Bangalore Office',
         account: 'Bangalore Tech Corp',
-        contact: 'Ankit Agarwal',
+        contact: 'Michael Chen',
         status: 'New',
     },
     {

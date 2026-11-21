@@ -1,0 +1,53 @@
+<template lwc:render-mode="light">
+    <div class="c-portal">
+        <header class="c-portal__bar slds-grid slds-grid_vertical-align-center slds-p-horizontal_large">
+            <span class="slds-text-heading_small">Acme Payments Support</span>
+            <span class="slds-col_bump-left">My Cases · {caseRecord.contact}</span>
+        </header>
+        <div class="slds-grid slds-gutters slds-p-around_large c-portal__body">
+            <div class="slds-col slds-size_2-of-3">
+                <p class="slds-text-body_small">My Cases › {caseRecord.id}</p>
+                <h1 class="slds-text-heading_large slds-m-bottom_small">{caseRecord.subject}</h1>
+                <lightning-card title="Updates" icon-name="standard:case">
+                    <div class="slds-p-horizontal_small">
+                        <div lwc:if={noUpdates} class="c-portal__empty slds-p-around_small slds-text-align_center">
+                            No new updates. Ask Maria to post one from {incidentNumber}.
+                        </div>
+                        <ul>
+                            <template for:each={portalUpdates} for:item="u">
+                                <li key={u.key} class="c-portal__post slds-p-vertical_small">
+                                    <p class="slds-text-title_bold">{u.from}</p>
+                                    <p class="slds-text-body_small">{u.when}</p>
+                                    <p class="slds-m-top_xx-small">{u.body}</p>
+                                </li>
+                            </template>
+                        </ul>
+                        <div class="c-portal__post slds-p-vertical_small">
+                            <p class="slds-text-title_bold">You</p>
+                            <p class="slds-m-top_xx-small">Our checkout is failing with timeouts. Is your service down?</p>
+                        </div>
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-3">
+                <lightning-card title="Email notification" icon-name="standard:email">
+                    <div class="slds-p-horizontal_small">
+                        <lightning-input type="toggle" label="Case Comment Notification to Contacts" checked={emailOn} onchange={handleEmailToggle}></lightning-input>
+                        <ul class="slds-m-top_small">
+                            <template for:each={emails} for:item="m">
+                                <li key={m.key} class="c-portal__post slds-p-vertical_small">
+                                    <p class="slds-text-title_bold">{m.subject}</p>
+                                    <p>{m.body}</p>
+                                </li>
+                            </template>
+                        </ul>
+                        <p lwc:if={noEmails} class="slds-m-top_small slds-text-body_small">No email sent yet.</p>
+                        <div class="slds-scoped-notification slds-media slds-media_center slds-m-top_small" role="status">
+                            <div class="slds-media__body"><p>{emailNote}</p></div>
+                        </div>
+                    </div>
+                </lightning-card>
+            </div>
+        </div>
+    </div>
+</template>

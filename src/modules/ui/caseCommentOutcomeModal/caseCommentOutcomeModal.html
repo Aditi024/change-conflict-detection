@@ -1,0 +1,81 @@
+<template>
+    <lightning-modal-header label="After the comment is posted"></lightning-modal-header>
+    <lightning-modal-body>
+        <p class="slds-text-body_regular slds-m-bottom_small">{summary}</p>
+        <lightning-combobox
+            label="Related Case"
+            value={selectedCaseIdValue}
+            options={caseOptions}
+            onchange={handleCaseChange}>
+        </lightning-combobox>
+
+        <lightning-tabset class="slds-m-top_small" variant="scoped">
+            <lightning-tab label="Case feed">
+                <div class="c-outcome">
+                    <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+                        <lightning-avatar size="small" initials={authorInitials} fallback-icon-name="standard:user" alternative-text={postedBy} variant="circle"></lightning-avatar>
+                        <span class="slds-text-title_bold slds-m-horizontal_x-small">{postedBy}</span>
+                        <lightning-badge label={visibilityLabel}></lightning-badge>
+                        <span class="slds-col slds-text-align_right slds-text-body_small">{postedDate}</span>
+                    </div>
+                    <p class="slds-text-body_small slds-m-top_xx-small">From {incidentNumber} · Case {selectedCaseIdValue}</p>
+                    <p class="slds-m-top_xx-small">{commentBody}</p>
+                </div>
+                <ul class="slds-m-top_small slds-text-body_small">
+                    <template for:each={rules} for:item="rule">
+                        <li key={rule}>{rule}</li>
+                    </template>
+                </ul>
+            </lightning-tab>
+
+            <lightning-tab label="Customer portal">
+                <div class="c-outcome" lwc:if={isPublished}>
+                    <p class="slds-text-body_small slds-m-bottom_x-small">{contactName} · {accountName}</p>
+                    <span class="slds-text-title_bold">Support</span>
+                    <span class="slds-text-body_small slds-m-left_x-small">{postedDate}</span>
+                    <p class="slds-m-top_xx-small">{commentBody}</p>
+                </div>
+                <div class="slds-scoped-notification slds-scoped-notification_light slds-theme_info slds-media slds-media_center" role="status" lwc:else>
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:hide" size="x-small" alternative-text="Hidden"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p>Internal comments are visible to agents only. The customer sees nothing in the portal.</p>
+                    </div>
+                </div>
+            </lightning-tab>
+
+            <lightning-tab label="Email">
+                <template lwc:if={isPublished}>
+                    <lightning-input
+                        type="toggle"
+                        label="Case Comment Notification to Contacts"
+                        message-toggle-active="On"
+                        message-toggle-inactive="Off"
+                        checked={emailSetting}
+                        onchange={handleEmailSetting}>
+                    </lightning-input>
+                    <template lwc:if={emailSetting}>
+                        <div class="c-outcome slds-m-top_small">
+                            <lightning-input label="To" value={contactEmail} read-only></lightning-input>
+                            <lightning-input label="Subject" value={emailSubject} read-only></lightning-input>
+                            <p class="slds-m-top_x-small">{commentBody}</p>
+                        </div>
+                    </template>
+                    <div class="slds-scoped-notification slds-scoped-notification_light slds-theme_warning slds-media slds-media_center slds-m-top_small" role="status" lwc:else>
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <p>The org setting is off, so the contact sees this update only in the portal.</p>
+                        </div>
+                    </div>
+                </template>
+                <p lwc:else>No email is sent for internal comments.</p>
+            </lightning-tab>
+        </lightning-tabset>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button variant="brand" label="Close" title="Close" onclick={handleClose}></lightning-button>
+    </lightning-modal-footer>
+</template>
