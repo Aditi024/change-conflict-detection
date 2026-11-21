@@ -53,3 +53,6 @@
 .lightning-button-menu_custom {
     border-inline-end-width: 1px;
 }
+.c-global-header__logo {
+    --slds-c-icon-color-foreground-default: #00a1e0;
+}
