@@ -1,0 +1,91 @@
+.c-band-bar {
+    display: block;
+}
+
+.c-band-bar__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    /* Bar thickness has no sizing hook at this scale; intentional custom value. */
+    height: 0.625rem;
+}
+
+.c-band-bar_compact .c-band-bar__track {
+    height: 0.5rem;
+}
+
+.c-band {
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    opacity: 0.45;
+}
+
+.c-band_current {
+    opacity: 1;
+}
+
+.c-band_low {
+    background-color: var(--slds-g-color-success-container-1, #b9edd6);
+}
+
+.c-band_medium {
+    background-color: var(--slds-g-color-info-container-1, #d8e6fe);
+}
+
+.c-band_high {
+    background-color: var(--slds-g-color-warning-container-1, #f9e3b6);
+}
+
+.c-band_critical {
+    background-color: var(--slds-g-color-error-container-1, #fddde3);
+}
+
+.c-band_current.c-band_low {
+    background-color: var(--slds-g-color-success-1, #056764);
+}
+
+.c-band_current.c-band_medium {
+    background-color: var(--slds-g-color-info-1, #0b5cab);
+}
+
+.c-band_current.c-band_high {
+    background-color: var(--slds-g-color-warning-1, #8c4b02);
+}
+
+.c-band_current.c-band_critical {
+    background-color: var(--slds-g-color-error-1, #b60554);
+}
+
+.c-band-bar__marker {
+    position: absolute;
+    left: var(--c-band-marker, 0%);
+    top: calc(-1 * var(--slds-g-spacing-1, 0.25rem));
+    bottom: calc(-1 * var(--slds-g-spacing-1, 0.25rem));
+    width: var(--slds-g-sizing-border-3, 3px);
+    transform: translateX(-50%);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    background-color: var(--slds-g-color-on-surface-3, #181818);
+    box-shadow: 0 0 0 var(--slds-g-sizing-border-2, 2px) var(--slds-g-color-surface-1, #fff);
+}
+
+.c-band-bar_dimmed {
+    opacity: 0.5;
+}
+
+.c-band-bar__labels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--slds-g-spacing-1, 0.25rem);
+    margin-top: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-band-bar__label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-band-bar__label-name {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}

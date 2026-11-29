@@ -25,8 +25,8 @@ export const apps = [
     variant: 'console',
     icon: 'standard:incident',
     pathPrefix: '/itsm',
-    defaultPath: '/itsm/incidents',
-    pages: ['incidentRecord'],
+    defaultPath: '/itsm/changes',
+    pages: ['changeRecord', 'incidentRecord'],
   },
 ];
 

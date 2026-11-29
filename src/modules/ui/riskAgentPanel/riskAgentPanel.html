@@ -1,0 +1,64 @@
+<template lwc:render-mode="light">
+    <div class="c-assist">
+        <article class="c-assist-card" aria-label="Approvals">
+            <header class="c-assist-card__header">
+                <lightning-icon icon-name="standard:approval" size="small" alternative-text=""></lightning-icon>
+                <h2 class="c-assist-card__title">Approvals</h2>
+            </header>
+            <ul class="c-approvals" lwc:if={hasApprovals}>
+                <template for:each={approvals} for:item="step">
+                    <li key={step.id} class="c-approvals__item">
+                        <lightning-avatar size="small" initials={step.initials} fallback-icon-name="standard:user" alternative-text={step.name} variant="circle"></lightning-avatar>
+                        <span class="c-approvals__who">
+                            <span class="c-approvals__name">{step.name}</span>
+                            <span class="c-approvals__role">{step.role}</span>
+                        </span>
+                        <lightning-badge class={step.badgeClass} label={step.status}></lightning-badge>
+                    </li>
+                </template>
+            </ul>
+        </article>
+
+        <article class="c-assist-card c-agent" aria-label="Agentforce">
+            <header class="c-assist-card__header">
+                <lightning-icon icon-name="standard:agent_astro" size="small" alternative-text=""></lightning-icon>
+                <h2 class="c-assist-card__title">Agentforce</h2>
+            </header>
+            <p class="c-agent__intro">Ask about this change's risk score. Answers point to the factor rows they're based on.</p>
+
+            <div class="c-agent__thread" aria-live="polite" lwc:if={hasMessages}>
+                <template for:each={renderedMessages} for:item="msg">
+                    <div key={msg.key} class={msg.className}>
+                        <p class="c-agent-msg__text">{msg.text}</p>
+                        <div class="c-agent-msg__chips" lwc:if={msg.chips.length}>
+                            <template for:each={msg.chips} for:item="chip">
+                                <button key={chip.key} class="c-factor-chip" type="button" data-id={chip.id} title={chip.title} onclick={handleChip}>
+                                    {chip.label}
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <div class="c-agent-msg c-agent-msg_agent c-agent-msg_thinking" lwc:if={thinking}>
+                    <lightning-icon icon-name="utility:sparkle" size="xx-small" alternative-text=""></lightning-icon>
+                    <span>Reading the risk breakdown…</span>
+                </div>
+            </div>
+
+            <p class="c-agent__label">Suggested</p>
+            <div class="c-agent__prompts">
+                <template for:each={prompts} for:item="prompt">
+                    <button key={prompt.id} class="c-agent-prompt" type="button" data-id={prompt.id} onclick={handlePrompt}>
+                        <lightning-icon icon-name="utility:sparkle" size="xx-small" alternative-text=""></lightning-icon>
+                        <span>{prompt.label}</span>
+                    </button>
+                </template>
+            </div>
+
+            <p class="c-agent__guardrail">
+                <lightning-icon icon-name="utility:einstein" size="xx-small" alternative-text=""></lightning-icon>
+                <span>Agentforce explains the score. It can't change it.</span>
+            </p>
+        </article>
+    </div>
+</template>

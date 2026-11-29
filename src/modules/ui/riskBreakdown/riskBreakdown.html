@@ -1,0 +1,215 @@
+<template lwc:render-mode="light">
+    <div class="c-risk">
+        <template lwc:if={isNotAssessed}>
+            <div class="c-risk__empty">
+                <lightning-icon icon-name="standard:indicator_performance_period" size="large" alternative-text=""></lightning-icon>
+                <h2 class="slds-text-heading_small">This change hasn't been assessed yet</h2>
+                <p>The risk score comes from 5 change fields (Impact, Urgency, Schedule Lead Time, Associated Issues and Change Type) and the 10-question risk questionnaire. It appears here once the requester completes the assessment.</p>
+            </div>
+        </template>
+
+        <template lwc:elseif={isRecalculating}>
+            <div class="c-risk__loading" role="status" aria-live="polite">
+                <lightning-spinner size="medium" alternative-text="Recalculating risk score"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+            <!-- Header -->
+            <section class="c-risk__head" aria-labelledby="risk-head-title">
+                <div class="c-risk__head-row">
+                    <div>
+                        <h2 class="c-risk__score" id="risk-head-title">
+                            <span class="c-risk__score-value">{risk.score}</span>
+                            <span class="c-risk__score-max">/ 100</span>
+                            <lightning-badge class={badgeClass} label={bandLabel}></lightning-badge>
+                        </h2>
+                        <p class="c-risk__points" lwc:if={showBreakdown}>{pointsLine}</p>
+                    </div>
+                    <lightning-button
+                        lwc:if={showAgentButton}
+                        label="Ask Agentforce"
+                        title="Ask Agentforce about this risk score"
+                        icon-name="utility:sparkle"
+                        onclick={handleAskAgent}>
+                    </lightning-button>
+                </div>
+                <ui-risk-band-bar
+                    class="c-risk__bar"
+                    score={risk.score}
+                    band-label={bandLabel}
+                    next-band={risk.nextBand}
+                    to-next={risk.toNext}
+                    dimmed={isStale}>
+                </ui-risk-band-bar>
+                <p class="c-risk__meta">
+                    <span>{metaLine}</span>
+                    <span class="c-risk__help">
+                        <span>How risk is calculated</span>
+                        <lightning-helptext content={formulaHelp} alternative-text="How risk is calculated"></lightning-helptext>
+                    </span>
+                </p>
+            </section>
+
+            <div class="slds-scoped-notification slds-theme_warning c-risk__notice" role="status" lwc:if={isStale}>
+                <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+                <span>Out of date: Planned Start changed after this score was calculated. Recalculate before you decide.</span>
+                <lightning-button label="Recalculate" title="Recalculate risk score" onclick={handleRecalculate}></lightning-button>
+            </div>
+
+            <div class="slds-scoped-notification slds-theme_success c-risk__notice" role="status" lwc:if={deltaText}>
+                <lightning-icon icon-name="utility:arrowdown" size="x-small" alternative-text=""></lightning-icon>
+                <span>{deltaText}</span>
+            </div>
+
+            <template lwc:if={isTraceUnavailable}>
+                <div class="c-risk__unavailable">
+                    <lightning-icon icon-name="utility:info" size="small" alternative-text=""></lightning-icon>
+                    <div>
+                        <p class="c-risk__unavailable-title">Factor details aren't available for this score.</p>
+                        <p>The score and level are correct, but the Risk Engine didn't return which answers added which points. Recalculate to try again, or review the risk model your admin set up.</p>
+                        <lightning-button class="slds-m-top_small" label="Recalculate" title="Recalculate risk score" onclick={handleRecalculate}></lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <!-- Section 1 -->
+                <section class="c-risk__section" aria-labelledby="risk-drivers-title">
+                    <h3 class="c-risk__section-title" id="risk-drivers-title">What's driving the score</h3>
+                    <p class="c-risk__section-sub">Sorted by points added. Expand a row to see the full answer scale.</p>
+                    <!-- Hand-rolled slds-table: lightning-datatable can't hold expandable drawers and inline bars. -->
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered c-factor-table" aria-labelledby="risk-drivers-title">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col" class="c-factor-table__factor">Factor</th>
+                                <th scope="col">Answer</th>
+                                <th scope="col" class="c-factor-table__points">Points</th>
+                                <th scope="col" class="c-factor-table__actions"><span class="slds-assistive-text">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={rows} for:item="row">
+                                <tr key={row.key} class={row.className} data-row={row.id}>
+                                    <th scope="row" class="c-factor-table__factor">
+                                        <button
+                                            class="c-factor-toggle"
+                                            type="button"
+                                            data-id={row.id}
+                                            aria-expanded={row.ariaExpanded}
+                                            aria-controls={row.drawerId}
+                                            onclick={handleToggleRow}>
+                                            <lightning-icon icon-name={row.toggleIcon} size="xx-small" alternative-text=""></lightning-icon>
+                                            <span class="c-factor-toggle__text">
+                                                <span class="c-factor-toggle__label">{row.label}</span>
+                                                <span class="c-factor-toggle__source">{row.source}</span>
+                                            </span>
+                                        </button>
+                                    </th>
+                                    <td class="slds-cell-wrap">
+                                        <span class="c-factor-answer">{row.answer}</span>
+                                        <span class="c-factor-changed" lwc:if={row.changedFrom}>{row.changedText}</span>
+                                        <span class="c-factor-tags">
+                                            <lightning-badge lwc:if={row.isAsked} class="c-tag c-tag_asked" label="Asked to change"></lightning-badge>
+                                            <lightning-badge lwc:if={row.hasCaveat} class="c-tag c-tag_caveat" label="Caveat"></lightning-badge>
+                                        </span>
+                                    </td>
+                                    <td class="c-factor-table__points">
+                                        <span class="c-factor-points">
+                                            <span class="c-factor-points__value">{row.points}</span>
+                                            <span class="c-factor-points__max">of {row.max}</span>
+                                            <span class="c-factor-points__maxed" lwc:if={row.isMaxed}>max</span>
+                                        </span>
+                                        <lightning-progress-bar class="c-factor-points__bar" value={row.pct} size="small" variant="circular" aria-hidden="true"></lightning-progress-bar>
+                                        <span class="slds-assistive-text">{row.pointsLabel}</span>
+                                    </td>
+                                    <td class="c-factor-table__actions">
+                                        <lightning-button-menu
+                                            icon-name="utility:down"
+                                            icon-size="x-small"
+                                            menu-alignment="right"
+                                            alternative-text={row.menuLabel}
+                                            data-id={row.id}
+                                            onselect={handleRowAction}>
+                                            <template for:each={rowActions} for:item="action">
+                                                <lightning-menu-item key={action.value} value={action.value} label={action.label}></lightning-menu-item>
+                                            </template>
+                                        </lightning-button-menu>
+                                    </td>
+                                </tr>
+                                <tr key={row.drawerKey} class="c-factor-drawer" id={row.drawerId} lwc:if={row.isOpen}>
+                                    <td colspan="4">
+                                        <p class="c-factor-drawer__label">Answer scale (points after weight)</p>
+                                        <ul class="c-scale" aria-label="Answer scale">
+                                            <template for:each={row.scale} for:item="option">
+                                                <li key={option.key} class={option.className}>
+                                                    <span>{option.text}</span>
+                                                    <span class="slds-assistive-text" lwc:if={option.isCurrent}>(current answer)</span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                        <p class="c-factor-drawer__meta">{row.weightText} · {row.answeredText}</p>
+                                    </td>
+                                </tr>
+                            </template>
+                            <tr class="c-factor-row_placeholder" lwc:if={isBaseline}>
+                                <td colspan="4">
+                                    <lightning-icon icon-name="utility:clock" size="xx-small" alternative-text=""></lightning-icon>
+                                    <span>{unansweredText}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="c-factor-total">
+                                <th scope="row">Total</th>
+                                <td class="c-factor-total__conversion">{totalConversion}</td>
+                                <td class="c-factor-table__points"><span class="c-factor-points__value">{totalPoints}</span></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <lightning-button
+                        lwc:if={hasMore}
+                        class="slds-m-top_small"
+                        variant="base"
+                        label={moreLabel}
+                        title={moreLabel}
+                        onclick={handleShowAll}>
+                    </lightning-button>
+                </section>
+
+                <!-- Section 2 -->
+                <section class="c-risk__section" aria-labelledby="risk-lower-title" lwc:if={hasLowers}>
+                    <h3 class="c-risk__section-title" id="risk-lower-title">What would lower it</h3>
+                    <p class="c-risk__section-sub">Answers the requester could still change. Only they can edit these.</p>
+                    <ul class="c-lower-list">
+                        <template for:each={lowers} for:item="item">
+                            <li key={item.id} class="c-lower-list__item">
+                                <span>{item.action}</span>
+                                <span class="c-lower-list__result">{item.result}</span>
+                            </li>
+                        </template>
+                    </ul>
+                    <p class="c-risk__note" lwc:if={lowerNote}>{lowerNote}</p>
+                </section>
+            </template>
+
+            <!-- Section 3 -->
+            <section class="c-risk__section c-risk__context" aria-labelledby="risk-context-title">
+                <h3 class="c-risk__section-title" id="risk-context-title">Context, not in the score</h3>
+                <p class="c-risk__section-sub">Shown to help you decide. These don't change the risk score.</p>
+                <ul class="c-context-list">
+                    <template for:each={contextItems} for:item="item">
+                        <li key={item.id} class="c-context-list__item">
+                            <lightning-icon icon-name={item.icon} size="x-small" alternative-text=""></lightning-icon>
+                            <span>
+                                <a href="#" class="c-context-list__label">{item.label}</a>
+                                <span class="c-context-list__detail">{item.detail}</span>
+                            </span>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </template>
+    </div>
+</template>

@@ -15,6 +15,14 @@
 
 export const routes = [
   {
+    path: '/changes',
+    component: 'page-change-record',
+    title: 'CHG-00001482',
+    navPage: 'changeRecord',
+    navLabel: 'Changes',
+    app: 'itsm',
+  },
+  {
     path: '/incidents',
     component: 'page-incident-record',
     title: 'INC-00003115',

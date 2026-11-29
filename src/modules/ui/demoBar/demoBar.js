@@ -1,6 +1,7 @@
 import { LightningElement, api } from 'lwc';
 
 const VIEWS = [
+    { id: 'change', label: 'Change · Daniel' },
     { id: 'incident', label: 'Incident · Maria' },
     { id: 'case', label: 'Case · Rebecca' },
     { id: 'portal', label: 'Portal · Michael' },

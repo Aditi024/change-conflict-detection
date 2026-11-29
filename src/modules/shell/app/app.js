@@ -11,6 +11,7 @@ import {
 import { toggleSLDS, activeSLDSVersion, STORAGE_KEY_SLDS_VERSION } from '../../../build/slds-loader';
 import NotFound from 'page/notFound';
 import IncidentRecord from 'page/incidentRecord';
+import ChangeRecord from 'page/changeRecord';
 import CaseRecord from 'page/caseRecord';
 import CustomerPortal from 'page/customerPortal';
 import 'ui/demoBar';
@@ -25,6 +26,7 @@ import {
 
 /** Option A: explicit registration – add one import + one entry here when adding a route */
 const ROUTE_COMPONENTS = {
+    'page-change-record': ChangeRecord,
     'page-incident-record': IncidentRecord,
     'page-case-record': CaseRecord,
     'page-customer-portal': CustomerPortal,
@@ -129,6 +131,7 @@ export default class App extends LightningElement {
         const name = this.route?.component;
         if (name === 'page-case-record') return 'case';
         if (name === 'page-customer-portal') return 'portal';
+        if (name === 'page-change-record') return 'change';
         return 'incident';
     }
 
@@ -138,12 +141,13 @@ export default class App extends LightningElement {
 
     handleViewSelect(event) {
         const view = event.detail?.view;
-        const path = { incident: '/itsm/incidents', case: '/itsm/case', portal: '/itsm/portal' }[view];
+        const path = { change: '/itsm/changes', incident: '/itsm/incidents', case: '/itsm/case', portal: '/itsm/portal' }[view];
         if (path) navigate(path);
     }
 
     get currentPersona() {
         const byView = {
+            change: { id: 'daniel', name: 'Daniel Okafor', initials: 'DO', firstName: 'Daniel' },
             incident: { id: 'maria', name: 'Maria Chen', initials: 'MC', firstName: 'Maria' },
             case: { id: 'rebecca', name: 'Rebecca Stone', initials: 'RS', firstName: 'Rebecca' },
         }[this.demoView];
@@ -227,7 +231,14 @@ export default class App extends LightningElement {
     get workspaceTabs() {
         const askActive = this.askOpen && this._askActive;
         const recordTab =
-            this.demoView === 'incident'
+            this.demoView === 'change'
+                ? {
+                      id: 'change',
+                      label: 'CHG-00001482 · Upgrade core payments database',
+                      icon: 'standard:change_request',
+                      active: !askActive,
+                  }
+                : this.demoView === 'incident'
                 ? {
                       id: 'incident',
                       label: `${INCIDENT.number} · ${INCIDENT.title}`,
@@ -244,7 +255,7 @@ export default class App extends LightningElement {
             recordTab,
             {
                 id: 'queue',
-                label: this.demoView === 'incident' ? 'Incident Queue' : 'Case Queue',
+                label: { change: 'Approval Queue', incident: 'Incident Queue' }[this.demoView] ?? 'Case Queue',
                 icon: 'standard:queue',
                 active: false,
             },
@@ -538,7 +549,7 @@ export default class App extends LightningElement {
             this._askActive = true;
             return;
         }
-        if (id === 'incident' || id === 'case') {
+        if (id === 'incident' || id === 'case' || id === 'change') {
             this._askActive = false;
         }
     }

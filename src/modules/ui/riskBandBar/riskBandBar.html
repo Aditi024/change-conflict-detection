@@ -1,0 +1,18 @@
+<template lwc:render-mode="light">
+    <div class={rootClass} role="img" aria-label={altText}>
+        <div class="c-band-bar__track">
+            <template for:each={bands} for:item="band">
+                <span key={band.id} class={band.className}></span>
+            </template>
+            <span class="c-band-bar__marker"></span>
+        </div>
+        <div class="c-band-bar__labels" lwc:if={showLabels} aria-hidden="true">
+            <template for:each={bands} for:item="band">
+                <span key={band.id} class="c-band-bar__label">
+                    <span class="c-band-bar__label-name">{band.label}</span>
+                    <span class="c-band-bar__label-range">{band.range}</span>
+                </span>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,171 @@
+<template lwc:render-mode="light">
+    <div class="c-console">
+        <aside class="c-console__left" aria-label="Change context">
+            <article class={detailsCardClass}>
+                <header class="c-console-card__header">
+                    <lightning-icon icon-name="standard:change_request" size="small" alternative-text="Change request"></lightning-icon>
+                    <h2 class="c-console-card__title">Change Details</h2>
+                    <lightning-button-icon
+                        class="c-console-card__toggle"
+                        icon-name={detailsToggleIcon}
+                        variant="border-filled"
+                        alternative-text={detailsToggleLabel}
+                        title={detailsToggleLabel}
+                        onclick={handleDetailsToggle}>
+                    </lightning-button-icon>
+                </header>
+                <div class="slds-grid slds-gutters" lwc:if={detailsOpen}>
+                    <div class="slds-col slds-size_1-of-2">
+                        <template for:each={highlightLeftFields} for:item="field">
+                            <ui-record-field key={field.id} record={field}></ui-record-field>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <template for:each={highlightRightFields} for:item="field">
+                            <ui-record-field key={field.id} record={field}></ui-record-field>
+                        </template>
+                    </div>
+                </div>
+            </article>
+
+            <ui-risk-score-tile
+                risk={risk}
+                score-state={scoreState}
+                calculated-at={change.calculatedAt}
+                onopenrisk={handleOpenRisk}
+                onrecalculate={handleRecalculate}>
+            </ui-risk-score-tile>
+        </aside>
+
+        <div class="c-console__center">
+            <div class="c-record-head">
+                <div class="c-record-head__identity">
+                    <lightning-icon icon-name="standard:change_request" size="medium" alternative-text="Change request"></lightning-icon>
+                    <div>
+                        <p class="c-record-head__type">Change Request</p>
+                        <h1 class="c-record-head__title">{change.number}</h1>
+                    </div>
+                </div>
+                <div class="c-record-head__actions">
+                    <lightning-button label="Reject" title="Reject this change" disabled={actionsDisabled} onclick={handleReject}></lightning-button>
+                    <lightning-button label="Send Back" title="Send back to the requester" disabled={actionsDisabled} onclick={handleSendBackClick}></lightning-button>
+                    <lightning-button label="Approve with Caveat" title="Approve with a condition" disabled={actionsDisabled} onclick={handleCaveatClick}></lightning-button>
+                    <lightning-button variant="brand" label="Approve" title="Approve this change" disabled={actionsDisabled} onclick={handleApprove}></lightning-button>
+                </div>
+            </div>
+
+            <ol class="c-path" aria-label="Change stage">
+                <template for:each={pathSteps} for:item="step">
+                    <li key={step.label} class={step.className} aria-current={step.ariaCurrent}>
+                        <span>{step.label}</span>
+                        <span class="slds-assistive-text" lwc:if={step.assistive}>{step.assistive}</span>
+                    </li>
+                </template>
+            </ol>
+
+            <template lwc:if={decisionBanner}>
+                <div class={bannerClass} role="status">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name={decisionBanner.icon} size="small" alternative-text=""></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p class="c-decision__title">{decisionBanner.title}</p>
+                        <p class="c-decision__body">{decisionBanner.body}</p>
+                    </div>
+                    <div class="slds-media__figure slds-media__figure_reverse" lwc:if={decisionBanner.canResubmit}>
+                        <lightning-button label="Simulate resubmission" title="Demo: the requester moves the change to non-business hours and resubmits" icon-name="utility:refresh" onclick={handleSimulateResubmit}></lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <section class="c-workspace">
+                <div class="c-workspace__tabs" role="tablist" aria-label="Change workspace">
+                    <button class={summaryTabClass} type="button" role="tab" aria-selected={summarySelected} data-tab="summary" onclick={handleTab}>Summary</button>
+                    <button class={detailsTabClass} type="button" role="tab" aria-selected={detailsSelected} data-tab="details" onclick={handleTab}>Details</button>
+                    <button class={riskTabClass} type="button" role="tab" aria-selected={riskSelected} data-tab="risk" onclick={handleTab}>Risk</button>
+                    <button class={activityTabClass} type="button" role="tab" aria-selected={activitySelected} data-tab="activity" onclick={handleTab}>Activity</button>
+                </div>
+
+                <div class="c-workspace__body" role="tabpanel" lwc:if={isSummaryTab}>
+                    <section class="c-summary" aria-label="Agentforce summary">
+                        <header class="c-summary__header">
+                            <lightning-icon icon-name="utility:sparkle" size="x-small" alternative-text=""></lightning-icon>
+                            <h2 class="c-summary__title">Summary</h2>
+                        </header>
+                        <p class="c-summary__text">{summaryText}</p>
+                        <p class="c-summary__why">
+                            <span>{whyLine}</span>
+                            <lightning-button lwc:if={hasScore} variant="base" label="See the breakdown" title="Open the Risk tab" onclick={handleWhyHigh}></lightning-button>
+                        </p>
+                    </section>
+                    <h3 class="c-section-title">Description</h3>
+                    <p class="c-body-text">{change.description}</p>
+                </div>
+
+                <div class="c-workspace__body" role="tabpanel" lwc:if={isDetailsTab}>
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <template for:each={detailFieldsLeft} for:item="field">
+                                <ui-record-field key={field.id} record={field}></ui-record-field>
+                            </template>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <template for:each={detailFieldsRight} for:item="field">
+                                <ui-record-field key={field.id} record={field}></ui-record-field>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c-workspace__body" role="tabpanel" lwc:if={isRiskTab}>
+                    <ui-risk-breakdown
+                        risk={risk}
+                        score-state={scoreState}
+                        calculated-at={change.calculatedAt}
+                        caveat-factor-ids={caveatFactorIds}
+                        send-back-factor-ids={sendBackFactorIds}
+                        highlight-id={highlightId}
+                        show-agent-button
+                        onaskchange={handleAskChange}
+                        onaddcaveat={handleAddCaveat}
+                        onaskagent={handleAskAgent}
+                        onrecalculate={handleRecalculate}>
+                    </ui-risk-breakdown>
+                </div>
+
+                <div class="c-workspace__body" role="tabpanel" lwc:if={isActivityTab}>
+                    <ul class="c-activity">
+                        <template for:each={activityItems} for:item="item">
+                            <li key={item.key} class="c-activity__item">
+                                <lightning-icon icon-name={item.icon} size="small" alternative-text=""></lightning-icon>
+                                <div>
+                                    <p class="c-activity__title">{item.title}</p>
+                                    <p class="c-activity__meta">{item.meta}</p>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <aside class="c-console__right" aria-label="Approvals and Agentforce">
+            <ui-risk-agent-panel risk={risk} approvals={approvals} onfocusfactor={handleFocusFactor}></ui-risk-agent-panel>
+        </aside>
+
+        <div class="c-risk-demo">
+            <lightning-button-menu
+                alternative-text="Demo states"
+                label="Risk demo states"
+                icon-name="utility:settings"
+                menu-alignment="bottom-left"
+                onselect={handleDemoState}>
+                <template for:each={demoStates} for:item="s">
+                    <lightning-menu-item key={s.value} value={s.value} label={s.label} checked={s.checked}></lightning-menu-item>
+                </template>
+                <lightning-menu-divider></lightning-menu-divider>
+                <lightning-menu-item value="reset" label="Reset demo" prefix-icon-name="utility:refresh"></lightning-menu-item>
+            </lightning-button-menu>
+        </div>
+    </div>
+</template>
