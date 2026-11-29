@@ -12,7 +12,7 @@
 }
 
 .c-band-bar_compact .c-band-bar__track {
-    height: 0.5rem;
+    height: var(--slds-g-sizing-3, 0.5rem);
 }
 
 .c-band {

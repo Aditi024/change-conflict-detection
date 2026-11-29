@@ -14,7 +14,6 @@ import IncidentRecord from 'page/incidentRecord';
 import ChangeRecord from 'page/changeRecord';
 import CaseRecord from 'page/caseRecord';
 import CustomerPortal from 'page/customerPortal';
-import 'ui/demoBar';
 import {
     PERSONAS,
     SCENARIOS,

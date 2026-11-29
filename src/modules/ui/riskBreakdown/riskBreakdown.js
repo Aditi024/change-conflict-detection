@@ -1,11 +1,11 @@
 import { LightningElement, api } from 'lwc';
-import { CONTEXT_ITEMS } from 'data/changeRisk';
+import { CONTEXT_ITEMS, bandBadgeClass } from 'data/changeRisk';
 
 const TOP_N = 5;
 
 const ROW_ACTIONS = [
-    { value: 'askchange', label: 'Ask requester to change' },
-    { value: 'caveat', label: 'Add caveat on this' },
+    { value: 'requestchange', label: 'Request a change to this' },
+    { value: 'condition', label: 'Approve with a condition on this' },
 ];
 
 /**
@@ -18,8 +18,8 @@ export default class RiskBreakdown extends LightningElement {
     @api risk;
     @api scoreState = 'current';
     @api calculatedAt = '';
-    @api caveatFactorIds = [];
-    @api sendBackFactorIds = [];
+    @api conditionFactorIds = [];
+    @api requestedFactorIds = [];
     @api showAgentButton = false;
 
     showAll = false;
@@ -47,7 +47,7 @@ export default class RiskBreakdown extends LightningElement {
         const row = this.querySelector(`[data-row="${this._highlightId}"]`);
         if (row) {
             row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            row.querySelector('button')?.focus({ preventScroll: true });
+            row.querySelector('lightning-button-icon')?.focus();
         }
     }
 
@@ -84,7 +84,7 @@ export default class RiskBreakdown extends LightningElement {
     }
 
     get badgeClass() {
-        return `c-risk-badge c-risk-badge_${this.risk.band.id}`;
+        return bandBadgeClass(this.risk.band.id);
     }
 
     get pointsLine() {
@@ -108,20 +108,19 @@ export default class RiskBreakdown extends LightningElement {
     get deltaText() {
         const r = this.risk;
         if (r.previous === null || r.previous === r.score) return '';
-        return `Resubmitted after you sent it back: ${r.previous} → ${r.score}. Changed rows are highlighted.`;
+        return `Resubmitted after you requested changes: ${r.previous} → ${r.score}. Changed rows are highlighted.`;
     }
 
     /* ---------- factor rows ---------- */
 
     get rows() {
-        const caveats = new Set(this.caveatFactorIds || []);
-        const asked = new Set(this.sendBackFactorIds || []);
+        const conditions = new Set(this.conditionFactorIds || []);
+        const asked = new Set(this.requestedFactorIds || []);
         const factors = this.showAll ? this.risk.factors : this.risk.factors.slice(0, TOP_N);
         return factors.map((f) => {
             const isOpen = this.expanded.has(f.id);
-            const classes = ['c-factor-row'];
-            if (f.id === this._highlightId) classes.push('c-factor-row_highlight');
-            if (f.changedFrom) classes.push('c-factor-row_changed');
+            const classes = ['slds-hint-parent'];
+            if (f.id === this._highlightId || f.changedFrom) classes.push('slds-is-selected');
             return {
                 ...f,
                 key: f.id,
@@ -131,10 +130,10 @@ export default class RiskBreakdown extends LightningElement {
                 isOpen,
                 ariaExpanded: isOpen ? 'true' : 'false',
                 toggleIcon: isOpen ? 'utility:chevrondown' : 'utility:chevronright',
+                toggleLabel: `${isOpen ? 'Hide' : 'Show'} answer scale for ${f.label}`,
                 pct: Math.round((f.points / f.max) * 100),
                 pointsLabel: `${f.points} of ${f.max} points`,
-                isMaxed: f.points === f.max,
-                hasCaveat: caveats.has(f.id),
+                hasCondition: conditions.has(f.id),
                 isAsked: asked.has(f.id),
                 changedText: f.changedFrom ? `was ${f.changedFrom.answer} (${f.changedFrom.points})` : '',
                 weightText: `Weight ×${f.weight}`,
@@ -144,7 +143,7 @@ export default class RiskBreakdown extends LightningElement {
                     ...s,
                     key: `${f.id}-${s.answer}`,
                     isCurrent: s.answer === f.answer,
-                    className: s.answer === f.answer ? 'c-scale-chip c-scale-chip_current' : 'c-scale-chip',
+                    className: s.answer === f.answer ? 'slds-badge_inverse' : 'slds-badge_lightest',
                     text: `${s.answer} · ${s.points}`,
                 })),
             };
@@ -219,8 +218,12 @@ export default class RiskBreakdown extends LightningElement {
 
     handleRowAction(event) {
         const factorId = event.currentTarget.dataset.id;
-        const name = event.detail.value === 'askchange' ? 'askchange' : 'addcaveat';
+        const name = event.detail.value === 'requestchange' ? 'requestchange' : 'addcondition';
         this.dispatchEvent(new CustomEvent(name, { detail: { factorId } }));
+    }
+
+    handleContextLink(event) {
+        event.preventDefault();
     }
 
     handleAskAgent() {

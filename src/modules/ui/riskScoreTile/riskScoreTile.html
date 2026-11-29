@@ -1,66 +1,59 @@
 <template lwc:render-mode="light">
-    <article class="c-console-card c-risk-tile" aria-labelledby="risk-tile-title">
-        <header class="c-console-card__header">
-            <lightning-icon icon-name="standard:indicator_performance_period" size="small" alternative-text=""></lightning-icon>
-            <h2 class="c-console-card__title" id="risk-tile-title">Risk Score</h2>
-            <lightning-button-icon
-                class="c-console-card__toggle"
-                icon-name="utility:chevronright"
-                variant="bare"
-                alternative-text="Open risk breakdown"
-                title="Open risk breakdown"
-                onclick={handleOpen}>
-            </lightning-button-icon>
-        </header>
+    <lightning-card title="Risk Score" icon-name="standard:indicator_performance_period">
+        <lightning-button
+            slot="actions"
+            variant="base"
+            label="View breakdown"
+            title="Open the Risk tab"
+            onclick={handleOpen}
+            lwc:if={hasScore}>
+        </lightning-button>
 
-        <template lwc:if={isNotAssessed}>
-            <p class="c-risk-tile__empty">Waiting for assessment</p>
-            <p class="c-risk-tile__meta">The requester hasn't completed the risk assessment yet.</p>
-        </template>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={isNotAssessed}>
+                <p class="slds-text-heading_small">Waiting for assessment</p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">The requester hasn't completed the risk assessment yet.</p>
+            </template>
 
-        <template lwc:elseif={isRecalculating}>
-            <div class="c-risk-tile__loading" role="status" aria-live="polite">
-                <lightning-spinner size="small" alternative-text="Recalculating risk score" variant="brand"></lightning-spinner>
-                <span>Recalculating…</span>
-            </div>
-        </template>
+            <template lwc:elseif={isRecalculating}>
+                <div class="slds-is-relative c-risk-tile__loading" role="status" aria-live="polite">
+                    <lightning-spinner size="small" alternative-text="Recalculating risk score"></lightning-spinner>
+                </div>
+            </template>
 
-        <template lwc:else>
-            <button class="c-risk-tile__summary" type="button" aria-label={openLabel} onclick={handleOpen}>
-                <span class="c-risk-tile__headline">
-                    <span class={scoreClass}>{risk.score}</span>
-                    <span class="c-risk-tile__max">/100</span>
+            <template lwc:else>
+                <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+                    <p class="slds-text-heading_large slds-m-right_x-small">
+                        {risk.score}<span class="slds-text-body_regular slds-text-color_weak"> / 100</span>
+                    </p>
                     <lightning-badge class={badgeClass} label={bandLabel}></lightning-badge>
-                    <span class="c-risk-tile__distance" lwc:if={distanceText}>{distanceText}</span>
-                </span>
-                <ui-risk-band-bar
-                    class="c-risk-tile__bar"
-                    score={risk.score}
-                    band-label={bandLabel}
-                    next-band={risk.nextBand}
-                    to-next={risk.toNext}
-                    dimmed={isStale}
-                    compact>
-                </ui-risk-band-bar>
-                <span class="c-risk-tile__driver" lwc:if={showDriver}>
-                    <span class="c-risk-tile__driver-label">Top driver</span>
-                    <span>{driverText}</span>
-                </span>
-            </button>
+                </div>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small" lwc:if={distanceText}>{distanceText}</p>
 
-            <p class="c-risk-tile__delta" lwc:if={deltaText} role="status">
-                <lightning-icon icon-name={deltaIcon} size="xx-small" alternative-text=""></lightning-icon>
-                <span>{deltaText}</span>
-            </p>
+                <lightning-progress-bar class="slds-m-top_small" value={risk.score} size="medium" variant="circular" aria-label={progressLabel}></lightning-progress-bar>
 
-            <div class="c-risk-tile__stale" lwc:if={isStale} role="status">
-                <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
-                <span>Out of date: Planned Start changed after this score was calculated.</span>
-                <lightning-button label="Recalculate" title="Recalculate risk score" onclick={handleRecalculate}></lightning-button>
-            </div>
+                <dl class="slds-m-top_small" lwc:if={showDriver}>
+                    <dt class="slds-text-title">Top driver</dt>
+                    <dd class="slds-text-body_regular">{driverText}</dd>
+                </dl>
 
-            <p class="c-risk-tile__meta" lwc:if={isTraceUnavailable}>Factor details aren't available for this score.</p>
-            <p class="c-risk-tile__meta" lwc:else>{footerText}</p>
-        </template>
-    </article>
+                <p class="slds-text-body_small slds-text-color_success slds-m-top_small" lwc:if={deltaText} role="status">
+                    <lightning-icon icon-name={deltaIcon} size="xx-small" alternative-text="" class="slds-m-right_xx-small"></lightning-icon>{deltaText}
+                </p>
+
+                <div class="slds-scoped-notification slds-media slds-media_center slds-theme_warning slds-m-top_small" role="status" lwc:if={isStale}>
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p>Out of date. Planned Start changed after this was calculated.</p>
+                        <lightning-button class="slds-m-top_x-small" label="Recalculate" title="Recalculate risk score" onclick={handleRecalculate}></lightning-button>
+                    </div>
+                </div>
+
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small" lwc:if={isTraceUnavailable}>Factor details aren't available for this score.</p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small" lwc:else>{footerText}</p>
+            </template>
+        </div>
+    </lightning-card>
 </template>

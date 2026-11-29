@@ -1,8 +1,9 @@
 import { LightningElement, api } from 'lwc';
+import { bandBadgeClass } from 'data/changeRisk';
 
 /**
- * S1 · Left-column Risk Score tile. Summary only: score, level, distance to the next level and
- * the top driver. The summary is one button that opens the Risk tab.
+ * S1 · Left-column Risk Score card. Summary only: score, level, distance to the next level and
+ * the top driver. "View breakdown" opens the Risk tab.
  */
 export default class RiskScoreTile extends LightningElement {
     static renderMode = 'light';
@@ -48,11 +49,11 @@ export default class RiskScoreTile extends LightningElement {
     }
 
     get badgeClass() {
-        return `c-risk-badge c-risk-badge_${this.risk?.band.id}`;
+        return bandBadgeClass(this.risk?.band.id);
     }
 
-    get scoreClass() {
-        return this.isStale ? 'c-risk-tile__score c-risk-tile__score_dimmed' : 'c-risk-tile__score';
+    get progressLabel() {
+        return `Risk ${this.risk?.score} out of 100`;
     }
 
     get distanceText() {
@@ -76,7 +77,7 @@ export default class RiskScoreTile extends LightningElement {
         const r = this.risk;
         if (!r || r.previous === null || r.previous === r.score) return '';
         const diff = r.score - r.previous;
-        return diff < 0 ? `Down ${Math.abs(diff)} since you sent it back (was ${r.previous})` : `Up ${diff} since you sent it back (was ${r.previous})`;
+        return diff < 0 ? `Down ${Math.abs(diff)} since you requested changes (was ${r.previous})` : `Up ${diff} since you requested changes (was ${r.previous})`;
     }
 
     get deltaIcon() {
@@ -86,10 +87,6 @@ export default class RiskScoreTile extends LightningElement {
     get footerText() {
         if (this.isBaseline) return `Baseline · questionnaire not completed · ${this.calculatedAt}`;
         return `${this.risk?.mode} · calculated ${this.calculatedAt}`;
-    }
-
-    get openLabel() {
-        return `Risk score ${this.risk?.score} out of 100, ${this.bandLabel}. Open the risk breakdown.`;
     }
 
     handleOpen() {

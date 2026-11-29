@@ -1,6 +1,6 @@
 import { LightningElement } from 'lwc';
-import RiskCaveatModal from 'ui/riskCaveatModal';
-import RiskSendBackModal from 'ui/riskSendBackModal';
+import RiskConditionsModal from 'ui/riskConditionsModal';
+import RiskRequestChangesModal from 'ui/riskRequestChangesModal';
 import 'ui/riskScoreTile';
 import 'ui/riskBreakdown';
 import 'ui/riskAgentPanel';
@@ -14,8 +14,8 @@ import {
     resetDemo,
     approve,
     reject,
-    approveWithCaveat,
-    sendBack,
+    approveWithConditions,
+    requestChanges,
     simulateResubmit,
     recalculate,
 } from 'data/changeRisk';
@@ -57,7 +57,7 @@ export default class ChangeRecord extends LightningElement {
     change = CHANGE;
     activeTab = 'summary';
     highlightId = null;
-    detailsOpen = true;
+    stages = STAGES;
     store = getState();
     _unsubscribe;
 
@@ -93,29 +93,10 @@ export default class ChangeRecord extends LightningElement {
         return Boolean(this.decision);
     }
 
-    get canDecide() {
-        return !this.isDecided;
-    }
-
-    get actionsDisabled() {
-        return this.isDecided;
-    }
-
     get stage() {
-        return this.decision === 'sentBack' ? 'Assess' : this.decision === 'approved' || this.decision === 'caveat' ? 'Scheduled' : CHANGE.stage;
-    }
-
-    get pathSteps() {
-        const current = STAGES.indexOf(this.stage);
-        return STAGES.map((label, i) => {
-            const status = i < current ? 'done' : i === current ? 'current' : 'upcoming';
-            return {
-                label,
-                className: `c-path__step c-path__step_${status}`,
-                ariaCurrent: status === 'current' ? 'step' : null,
-                assistive: status === 'done' ? 'Complete' : status === 'current' ? 'Current stage' : '',
-            };
-        });
+        if (this.decision === 'changesRequested') return 'Assess';
+        if (this.decision === 'approved' || this.decision === 'conditional') return 'Scheduled';
+        return CHANGE.stage;
     }
 
     get highlightLeftFields() {
@@ -157,14 +138,14 @@ export default class ChangeRecord extends LightningElement {
     get approvals() {
         const d = this.decision;
         const mine = {
-            approved: ['Approved', 'c-approval-badge_done'],
-            caveat: ['Approved with caveat', 'c-approval-badge_warn'],
-            rejected: ['Rejected', 'c-approval-badge_error'],
-            sentBack: ['Sent back', 'c-approval-badge_warn'],
-        }[d] ?? ['Pending', 'c-approval-badge_pending'];
+            approved: ['Approved', 'slds-theme_success'],
+            conditional: ['Approved with conditions', 'slds-theme_warning'],
+            rejected: ['Rejected', 'slds-theme_error'],
+            changesRequested: ['Changes requested', 'slds-theme_warning'],
+        }[d] ?? ['Pending', ''];
         return [
-            { id: 'a1', initials: 'LH', name: 'Lena Hoffmann', role: 'Service owner · Card Payments', status: 'Approved', badgeClass: 'c-approval-badge_done' },
-            { id: 'a2', initials: REVIEWER.initials, name: REVIEWER.name, role: REVIEWER.role, status: mine[0], badgeClass: mine[1] },
+            { id: 'a1', initials: 'LH', name: 'Lena Hoffmann', role: 'Service owner · Card Payments', status: 'Approved', badgeClass: 'slds-theme_success', canDecide: false },
+            { id: 'a2', initials: REVIEWER.initials, name: REVIEWER.name, role: REVIEWER.role, status: mine[0], badgeClass: mine[1], canDecide: !d },
         ];
     }
 
@@ -183,49 +164,10 @@ export default class ChangeRecord extends LightningElement {
 
     /* ---------- tabs ---------- */
 
-    tabClass(id) {
-        return id === this.activeTab ? 'c-workspace__tab c-workspace__tab_active' : 'c-workspace__tab';
-    }
-
-    get summaryTabClass() {
-        return this.tabClass('summary');
-    }
-    get detailsTabClass() {
-        return this.tabClass('details');
-    }
-    get riskTabClass() {
-        return this.tabClass('risk');
-    }
-    get activityTabClass() {
-        return this.tabClass('activity');
-    }
-    get summarySelected() {
-        return String(this.activeTab === 'summary');
-    }
-    get detailsSelected() {
-        return String(this.activeTab === 'details');
-    }
-    get riskSelected() {
-        return String(this.activeTab === 'risk');
-    }
-    get activitySelected() {
-        return String(this.activeTab === 'activity');
-    }
-    get isSummaryTab() {
-        return this.activeTab === 'summary';
-    }
-    get isDetailsTab() {
-        return this.activeTab === 'details';
-    }
-    get isRiskTab() {
-        return this.activeTab === 'risk';
-    }
-    get isActivityTab() {
-        return this.activeTab === 'activity';
-    }
-
     handleTab(event) {
-        this.activeTab = event.currentTarget.dataset.tab;
+        const value = event.target.value;
+        if (value === this.activeTab) return;
+        this.activeTab = value;
         this.highlightId = null;
     }
 
@@ -246,30 +188,14 @@ export default class ChangeRecord extends LightningElement {
         this.openRisk();
     }
 
-    handleDetailsToggle() {
-        this.detailsOpen = !this.detailsOpen;
-    }
-
-    get detailsToggleIcon() {
-        return this.detailsOpen ? 'utility:chevronup' : 'utility:chevrondown';
-    }
-
-    get detailsToggleLabel() {
-        return this.detailsOpen ? 'Collapse change details' : 'Expand change details';
-    }
-
-    get detailsCardClass() {
-        return this.detailsOpen ? 'c-console-card' : 'c-console-card c-console-card_collapsed';
-    }
-
     /* ---------- risk actions ---------- */
 
-    get caveatFactorIds() {
-        return this.store.caveats.flatMap((c) => c.factorIds);
+    get conditionFactorIds() {
+        return this.store.conditions.flatMap((c) => c.factorIds);
     }
 
-    get sendBackFactorIds() {
-        return this.store.sendBack?.factorIds ?? [];
+    get requestedFactorIds() {
+        return this.store.changeRequest?.factorIds ?? [];
     }
 
     handleRecalculate() {
@@ -280,12 +206,12 @@ export default class ChangeRecord extends LightningElement {
         this.querySelector('ui-risk-agent-panel')?.ask('explain');
     }
 
-    handleAskChange(event) {
-        this.openSendBack([event.detail.factorId]);
+    handleRequestChangeOnFactor(event) {
+        if (!this.isDecided) this.openRequestChanges([event.detail.factorId]);
     }
 
-    handleAddCaveat(event) {
-        this.openCaveat([event.detail.factorId]);
+    handleConditionOnFactor(event) {
+        if (!this.isDecided) this.openConditions([event.detail.factorId]);
     }
 
     /* ---------- decisions ---------- */
@@ -298,33 +224,35 @@ export default class ChangeRecord extends LightningElement {
         reject();
     }
 
-    handleCaveatClick() {
-        this.openCaveat(this.risk.top ? [this.risk.top.id] : []);
+    handleConditionsClick() {
+        this.openConditions(this.risk.top ? [this.risk.top.id] : []);
     }
 
-    handleSendBackClick() {
-        this.openSendBack(this.risk.top ? [this.risk.top.id] : []);
+    handleRequestChangesClick() {
+        this.openRequestChanges(this.risk.top ? [this.risk.top.id] : []);
     }
 
-    async openCaveat(preselected) {
-        const result = await RiskCaveatModal.open({
+    async openConditions(preselected) {
+        const result = await RiskConditionsModal.open({
             size: 'small',
-            label: 'Approve with caveat',
+            label: 'Approve with conditions',
             factors: this.risk.factors,
             preselected,
+            owner: CHANGE.owner,
+            reviewer: REVIEWER.name,
         });
-        if (result) approveWithCaveat(result);
+        if (result) approveWithConditions(result);
     }
 
-    async openSendBack(preselected) {
-        const result = await RiskSendBackModal.open({
+    async openRequestChanges(preselected) {
+        const result = await RiskRequestChangesModal.open({
             size: 'small',
-            label: 'Send back to requester',
+            label: 'Request changes',
             factors: this.risk.factors,
             preselected,
             requester: CHANGE.requester,
         });
-        if (result) sendBack(result);
+        if (result) requestChanges(result);
     }
 
     handleSimulateResubmit() {
@@ -341,26 +269,34 @@ export default class ChangeRecord extends LightningElement {
                 .filter(Boolean)
                 .join(', ');
         if (d === 'approved') {
-            return { variant: 'success', icon: 'utility:success', title: 'You approved this change.', body: `Approved at risk ${this.risk.score} (${this.risk.band.label}).` };
+            return { theme: 'slds-theme_success', icon: 'utility:success', iconText: 'Success', title: 'You approved this change.', body: `Approved at risk ${this.risk.score} (${this.risk.band.label}).` };
         }
-        if (d === 'caveat') {
-            const c = this.store.caveats[this.store.caveats.length - 1];
-            return { variant: 'warning', icon: 'utility:warning', title: 'Approved with caveat.', body: `${c.condition} (on ${labels(c.factorIds)})${c.notify ? ' · Implementer notified.' : ''}` };
+        if (d === 'conditional') {
+            const c = this.store.conditions[this.store.conditions.length - 1];
+            const related = c.factorIds.length ? ` Related to ${labels(c.factorIds)}.` : '';
+            return {
+                theme: 'slds-theme_warning',
+                icon: 'utility:checkin',
+                iconText: 'Checkpoint',
+                title: `Approved with conditions. Implement is blocked until ${c.confirmer} confirms them.`,
+                body: `"${c.condition}"${related}`,
+            };
         }
         if (d === 'rejected') {
-            return { variant: 'error', icon: 'utility:error', title: 'You rejected this change.', body: `${CHANGE.requester} has been told.` };
+            return { theme: 'slds-theme_error', icon: 'utility:error', iconText: 'Error', title: 'You rejected this change.', body: `${CHANGE.requester} has been told.` };
         }
         return {
-            variant: 'info',
+            theme: 'slds-scoped-notification_light',
             icon: 'utility:info',
-            title: `Sent back to ${CHANGE.requester}.`,
-            body: `Asked to change: ${labels(this.store.sendBack.factorIds)}. "${this.store.sendBack.note}"`,
+            iconText: 'Information',
+            title: `Changes requested from ${CHANGE.requester}. The change is back at Assess.`,
+            body: `Change: ${labels(this.store.changeRequest.factorIds)}. "${this.store.changeRequest.note}"`,
             canResubmit: true,
         };
     }
 
     get bannerClass() {
-        return `slds-scoped-notification slds-media slds-media_center c-decision c-decision_${this.decisionBanner?.variant}`;
+        return `slds-scoped-notification slds-media slds-media_center slds-m-top_small ${this.decisionBanner?.theme}`;
     }
 
     get activityItems() {
@@ -369,14 +305,15 @@ export default class ChangeRecord extends LightningElement {
             { key: 'score', icon: 'standard:indicator_performance_period', title: 'Risk score calculated: 74 (High)', meta: `Enhanced · ${CHANGE.calculatedAt}` },
             { key: 'lena', icon: 'standard:approval', title: 'Lena Hoffmann approved', meta: '10:58 AM today' },
         ];
-        if (this.store.sendBack) {
-            items.push({ key: 'sb', icon: 'standard:approval', title: `${REVIEWER.name} sent it back`, meta: `"${this.store.sendBack.note}"` });
+        if (this.store.changeRequest) {
+            items.push({ key: 'sb', icon: 'standard:approval', title: `${REVIEWER.name} requested changes`, meta: `"${this.store.changeRequest.note}"` });
         }
         if (this.store.resubmitted) {
             items.push({ key: 'rs', icon: 'standard:change_request', title: `${CHANGE.requester} resubmitted: When scheduled → Non-business hours`, meta: `Risk score recalculated: ${this.risk.score} (${this.risk.band.label})` });
         }
-        this.store.caveats.forEach((c, i) => {
-            items.push({ key: `cv-${i}`, icon: 'standard:approval', title: `${REVIEWER.name} approved with caveat`, meta: c.condition });
+        this.store.conditions.forEach((c, i) => {
+            items.push({ key: `cv-${i}`, icon: 'standard:approval', title: `${REVIEWER.name} approved with conditions`, meta: c.condition });
+            items.push({ key: `ck-${i}`, icon: 'standard:task', title: `Pre-implementation checkpoint created for ${c.confirmer}`, meta: 'Blocks the Implement stage until confirmed' });
         });
         if (this.decision === 'approved') items.push({ key: 'ap', icon: 'standard:approval', title: `${REVIEWER.name} approved`, meta: 'Just now' });
         if (this.decision === 'rejected') items.push({ key: 'rj', icon: 'standard:approval', title: `${REVIEWER.name} rejected`, meta: 'Just now' });

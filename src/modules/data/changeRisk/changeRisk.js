@@ -15,6 +15,18 @@ export const BANDS = [
     { id: 'critical', label: 'Critical', min: 76, max: 100 },
 ];
 
+/** SLDS badge theme per risk level. The label always carries the meaning; colour only reinforces it. */
+const BAND_BADGE = {
+    low: 'slds-theme_success',
+    medium: '',
+    high: 'slds-theme_warning',
+    critical: 'slds-theme_error',
+};
+
+export function bandBadgeClass(bandId) {
+    return BAND_BADGE[bandId] ?? '';
+}
+
 export const CHANGE = {
     number: 'CHG-00001482',
     title: 'Upgrade core payments database cluster to 19c',
@@ -314,9 +326,9 @@ export const AGENT_ANSWERS = {
 
 const DEFAULT_STATE = {
     scoreState: 'current', // current | stale | baseline | notAssessed | traceUnavailable | recalculating
-    decision: null, // null | approved | caveat | sentBack | rejected
-    caveats: [],
-    sendBack: null,
+    decision: null, // null | approved | conditional | changesRequested | rejected
+    conditions: [], // { factorIds, condition, confirmer } · each one adds a pre-implementation checkpoint
+    changeRequest: null, // { factorIds, note }
     resubmitted: false,
 };
 
@@ -354,12 +366,13 @@ export function reject() {
     setState({ decision: 'rejected' });
 }
 
-export function approveWithCaveat(caveat) {
-    setState({ decision: 'caveat', caveats: [...state.caveats, caveat] });
+/** Approval that only holds if the conditions are confirmed before the Implement stage starts. */
+export function approveWithConditions(conditions) {
+    setState({ decision: 'conditional', conditions: [...state.conditions, conditions] });
 }
 
-export function sendBack(request) {
-    setState({ decision: 'sentBack', sendBack: request });
+export function requestChanges(request) {
+    setState({ decision: 'changesRequested', changeRequest: request });
 }
 
 /** Simulates the requester resubmitting after moving the change to non-business hours. */

@@ -2,7 +2,8 @@ import { LightningElement, api } from 'lwc';
 import { AGENT_PROMPTS, AGENT_ANSWERS } from 'data/changeRisk';
 
 /**
- * S3 · Agentforce deep dive in the right column. Suggested prompts only; every answer cites
+ * Right column: approval steps (the reviewer decides on their own step) and
+ * S3 · Agentforce deep dive. Suggested prompts only; every answer cites
  * factor rows as chips, and a chip jumps to that row in the Risk tab.
  */
 export default class RiskAgentPanel extends LightningElement {
@@ -46,7 +47,10 @@ export default class RiskAgentPanel extends LightningElement {
         const byId = Object.fromEntries((this.risk?.factors ?? []).map((f) => [f.id, f]));
         return this.messages.map((m) => ({
             ...m,
-            className: m.isUser ? 'c-agent-msg c-agent-msg_user' : 'c-agent-msg c-agent-msg_agent',
+            itemClass: m.isUser ? 'slds-chat-listitem slds-chat-listitem_outbound' : 'slds-chat-listitem slds-chat-listitem_inbound',
+            textClass: m.isUser
+                ? 'slds-chat-message__text slds-chat-message__text_outbound'
+                : 'slds-chat-message__text slds-chat-message__text_inbound',
             chips: (m.factorIds || [])
                 .filter((id) => byId[id])
                 .map((id) => ({
@@ -64,6 +68,22 @@ export default class RiskAgentPanel extends LightningElement {
 
     handlePrompt(event) {
         this.ask(event.currentTarget.dataset.id);
+    }
+
+    handleApprove() {
+        this.dispatchEvent(new CustomEvent('approve'));
+    }
+
+    handleApproveMenu(event) {
+        if (event.detail.value === 'conditions') this.dispatchEvent(new CustomEvent('approvewithconditions'));
+    }
+
+    handleRequestChanges() {
+        this.dispatchEvent(new CustomEvent('requestchanges'));
+    }
+
+    handleReject() {
+        this.dispatchEvent(new CustomEvent('reject'));
     }
 
     handleChip(event) {

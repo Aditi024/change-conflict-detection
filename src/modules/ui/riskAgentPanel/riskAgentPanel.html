@@ -1,64 +1,105 @@
 <template lwc:render-mode="light">
-    <div class="c-assist">
-        <article class="c-assist-card" aria-label="Approvals">
-            <header class="c-assist-card__header">
-                <lightning-icon icon-name="standard:approval" size="small" alternative-text=""></lightning-icon>
-                <h2 class="c-assist-card__title">Approvals</h2>
-            </header>
-            <ul class="c-approvals" lwc:if={hasApprovals}>
-                <template for:each={approvals} for:item="step">
-                    <li key={step.id} class="c-approvals__item">
-                        <lightning-avatar size="small" initials={step.initials} fallback-icon-name="standard:user" alternative-text={step.name} variant="circle"></lightning-avatar>
-                        <span class="c-approvals__who">
-                            <span class="c-approvals__name">{step.name}</span>
-                            <span class="c-approvals__role">{step.role}</span>
-                        </span>
-                        <lightning-badge class={step.badgeClass} label={step.status}></lightning-badge>
+    <lightning-card title="Approvals" icon-name="standard:approval">
+        <ul class="slds-has-dividers_bottom-space slds-p-horizontal_medium" lwc:if={hasApprovals}>
+            <template for:each={approvals} for:item="step">
+                <li key={step.id} class="slds-item">
+                    <div class="slds-media slds-media_center slds-media_small">
+                        <div class="slds-media__figure">
+                            <lightning-avatar size="small" initials={step.initials} fallback-icon-name="standard:user" alternative-text={step.name} variant="circle"></lightning-avatar>
+                        </div>
+                        <div class="slds-media__body">
+                            <p class="slds-truncate" title={step.name}>{step.name}</p>
+                            <p class="slds-text-body_small slds-text-color_weak slds-truncate" title={step.role}>{step.role}</p>
+                        </div>
+                        <div class="slds-media__figure slds-media__figure_reverse">
+                            <lightning-badge class={step.badgeClass} label={step.status}></lightning-badge>
+                        </div>
+                    </div>
+
+                    <!-- The reviewer decides here, next to their own approval step. -->
+                    <div class="slds-m-top_small" lwc:if={step.canDecide}>
+                        <p class="slds-text-title slds-m-bottom_x-small">Your decision</p>
+                        <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+                            <lightning-button-group class="slds-m-right_x-small slds-m-bottom_x-small">
+                                <lightning-button variant="brand" label="Approve" title="Approve this change" onclick={handleApprove}></lightning-button>
+                                <lightning-button-menu
+                                    variant="border-filled"
+                                    menu-alignment="right"
+                                    alternative-text="More approval options"
+                                    title="More approval options"
+                                    onselect={handleApproveMenu}>
+                                    <lightning-menu-item value="conditions" label="Approve with conditions…"></lightning-menu-item>
+                                </lightning-button-menu>
+                            </lightning-button-group>
+                            <lightning-button class="slds-m-right_x-small slds-m-bottom_x-small" label="Request changes" title="Ask the requester to change answers and resubmit" onclick={handleRequestChanges}></lightning-button>
+                            <lightning-button class="slds-m-bottom_x-small" variant="destructive-text" label="Reject" title="Reject this change" onclick={handleReject}></lightning-button>
+                        </div>
+                    </div>
+                </li>
+            </template>
+        </ul>
+    </lightning-card>
+
+    <lightning-card class="slds-m-top_small" title="Agentforce" icon-name="standard:agent_astro">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-body_regular slds-text-color_weak">Ask about this change's risk score. Answers link to the factor rows they're based on.</p>
+
+            <section class="slds-chat slds-m-top_small" role="log" aria-label="Agentforce conversation" aria-live="polite" lwc:if={hasMessages}>
+                <ul class="slds-chat-list">
+                    <template for:each={renderedMessages} for:item="msg">
+                        <li key={msg.key} class={msg.itemClass}>
+                            <div class="slds-chat-message">
+                                <div class="slds-chat-message__body">
+                                    <div class={msg.textClass}>
+                                        <span>{msg.text}</span>
+                                    </div>
+                                    <div class="slds-chat-message__meta" lwc:if={msg.chips.length}>
+                                        <template for:each={msg.chips} for:item="chip">
+                                            <lightning-button
+                                                key={chip.key}
+                                                class="slds-m-right_x-small"
+                                                variant="base"
+                                                label={chip.label}
+                                                title={chip.title}
+                                                data-id={chip.id}
+                                                onclick={handleChip}>
+                                            </lightning-button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                    <li class="slds-chat-listitem slds-chat-listitem_inbound" lwc:if={thinking}>
+                        <div class="slds-chat-message">
+                            <div class="slds-chat-message__body">
+                                <div class="slds-chat-message__text slds-chat-message__text_inbound">
+                                    <span>Reading the risk breakdown…</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <p class="slds-text-title slds-m-top_medium slds-m-bottom_x-small">Suggested</p>
+            <ul>
+                <template for:each={prompts} for:item="prompt">
+                    <li key={prompt.id} class="slds-m-bottom_x-small">
+                        <lightning-button
+                            variant="neutral"
+                            stretch
+                            icon-name="utility:sparkle"
+                            label={prompt.label}
+                            title={prompt.label}
+                            data-id={prompt.id}
+                            disabled={thinking}
+                            onclick={handlePrompt}>
+                        </lightning-button>
                     </li>
                 </template>
             </ul>
-        </article>
-
-        <article class="c-assist-card c-agent" aria-label="Agentforce">
-            <header class="c-assist-card__header">
-                <lightning-icon icon-name="standard:agent_astro" size="small" alternative-text=""></lightning-icon>
-                <h2 class="c-assist-card__title">Agentforce</h2>
-            </header>
-            <p class="c-agent__intro">Ask about this change's risk score. Answers point to the factor rows they're based on.</p>
-
-            <div class="c-agent__thread" aria-live="polite" lwc:if={hasMessages}>
-                <template for:each={renderedMessages} for:item="msg">
-                    <div key={msg.key} class={msg.className}>
-                        <p class="c-agent-msg__text">{msg.text}</p>
-                        <div class="c-agent-msg__chips" lwc:if={msg.chips.length}>
-                            <template for:each={msg.chips} for:item="chip">
-                                <button key={chip.key} class="c-factor-chip" type="button" data-id={chip.id} title={chip.title} onclick={handleChip}>
-                                    {chip.label}
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-                <div class="c-agent-msg c-agent-msg_agent c-agent-msg_thinking" lwc:if={thinking}>
-                    <lightning-icon icon-name="utility:sparkle" size="xx-small" alternative-text=""></lightning-icon>
-                    <span>Reading the risk breakdown…</span>
-                </div>
-            </div>
-
-            <p class="c-agent__label">Suggested</p>
-            <div class="c-agent__prompts">
-                <template for:each={prompts} for:item="prompt">
-                    <button key={prompt.id} class="c-agent-prompt" type="button" data-id={prompt.id} onclick={handlePrompt}>
-                        <lightning-icon icon-name="utility:sparkle" size="xx-small" alternative-text=""></lightning-icon>
-                        <span>{prompt.label}</span>
-                    </button>
-                </template>
-            </div>
-
-            <p class="c-agent__guardrail">
-                <lightning-icon icon-name="utility:einstein" size="xx-small" alternative-text=""></lightning-icon>
-                <span>Agentforce explains the score. It can't change it.</span>
-            </p>
-        </article>
-    </div>
+        </div>
+        <p slot="footer" class="slds-text-body_small slds-text-color_weak">Agentforce explains the score. It can't change it.</p>
+    </lightning-card>
 </template>
