@@ -27,25 +27,12 @@
                 </div>
             </lightning-card>
 
-            <lightning-card title="Conflicts Detected" icon-name="standard:incident">
-                <lightning-button-icon
-                    slot="actions"
-                    icon-name="utility:refresh"
-                    variant="border-filled"
-                    alternative-text="Refresh conflicts"
-                    title="Refresh conflicts">
-                </lightning-button-icon>
-                <p class="slds-p-horizontal_medium slds-text-heading_large">{conflictCount}</p>
-                <div slot="footer">
-                    <lightning-button variant="base" label="View More" title="View detected conflicts"></lightning-button>
-                </div>
-            </lightning-card>
+            <ui-conflict-card change={change} override-allowed onreschedule={handleReschedule}></ui-conflict-card>
 
             <ui-risk-score-tile
                 risk={risk}
                 score-state={scoreState}
                 calculated-at={change.calculatedAt}
-                variant={cardVersion}
                 onopenrisk={handleOpenRisk}
                 onrecalculate={handleRecalculate}>
             </ui-risk-score-tile>
@@ -249,19 +236,6 @@
         </aside>
 
         <div class="c-risk-demo slds-grid slds-grid_vertical-align-center">
-            <lightning-button-group class="slds-m-right_x-small" aria-label="Risk Score card version">
-                <template for:each={cardVersions} for:item="v">
-                    <lightning-button
-                        key={v.value}
-                        label={v.label}
-                        title={v.title}
-                        variant={v.variant}
-                        aria-pressed={v.pressed}
-                        data-value={v.value}
-                        onclick={handleCardVersion}>
-                    </lightning-button>
-                </template>
-            </lightning-button-group>
             <lightning-button-menu
                 alternative-text="Demo states"
                 label="Risk demo states"

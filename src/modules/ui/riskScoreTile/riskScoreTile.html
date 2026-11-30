@@ -2,7 +2,6 @@
     <lightning-card icon-name="standard:indicator_performance_period">
         <div slot="title" class="slds-grid slds-grid_vertical-align-center">
             <h2 class="slds-card__header-title">Risk Score</h2>
-            <lightning-helptext lwc:if={showFormulaHelp} class="slds-m-left_xx-small" content={formulaHelp} alternative-text="How the risk score is calculated"></lightning-helptext>
         </div>
         <lightning-button-icon
             slot="actions"
@@ -27,7 +26,7 @@
             </template>
 
             <template lwc:else>
-                <!-- All versions: score and level. -->
+                <!-- score and level. -->
                 <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
                     <p class="slds-text-heading_large">
                         {risk.score}<span class="slds-text-body_regular slds-text-color_weak"> / 100</span>
@@ -35,66 +34,27 @@
                     <lightning-badge class={badgeClass} label={bandLabel}></lightning-badge>
                 </div>
 
-                <!-- v2, v3: where the score sits on the scale. -->
-                <template lwc:if={showBandBar}>
-                    <ui-risk-band-bar
-                        class="slds-m-top_small"
-                        score={risk.score}
-                        band-label={bandLabel}
-                        next-band={risk.nextBand}
-                        to-next={risk.toNext}
-                        dimmed={isStale}>
-                    </ui-risk-band-bar>
-                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small" lwc:if={distanceText}>{distanceText}</p>
-                </template>
-
                 <p class="slds-text-body_small slds-text-color_success slds-m-top_small" lwc:if={deltaText} role="status">
                     <lightning-icon icon-name={deltaIcon} size="xx-small" alternative-text="" class="slds-m-right_xx-small"></lightning-icon>{deltaText}
                 </p>
 
-                <!-- All versions: never let a reviewer act on an out-of-date score. -->
+                <!-- never let a reviewer act on an out-of-date score. -->
                 <div class="slds-scoped-notification slds-media slds-media_center slds-theme_warning slds-m-top_small" role="status" lwc:if={isStale}>
                     <div class="slds-media__figure">
                         <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
                     </div>
                     <div class="slds-media__body">
-                        <p lwc:if={isV1}>Out of date. Recalculate before you decide.</p>
-                        <p lwc:else>Out of date. Planned Start changed after this was calculated. Recalculate before you decide.</p>
+                        <p>Out of date. Recalculate before you decide.</p>
                     </div>
                 </div>
 
-                <!-- v1: the one reason, in a line. -->
+                <!-- The one reason, in a line. -->
                 <p class="slds-m-top_small" lwc:if={showMainDriver}>
                     <span class="slds-text-color_weak">Biggest driver: </span><span class="slds-text-title_bold">{mainDriver.label}</span><span class="slds-text-color_weak"> (+{mainDriver.points})</span>
                 </p>
 
-                <!-- v2, v3: top 3 drivers. v3 adds the answer and the max. -->
-                <template lwc:if={showDriverList}>
-                    <p class="slds-text-title slds-m-top_medium slds-m-bottom_x-small">Top drivers</p>
-                    <ul class="slds-has-dividers_bottom-space">
-                        <template for:each={topDrivers} for:item="driver">
-                            <li key={driver.id} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-start">
-                                <div class="slds-m-right_small">
-                                    <p class="slds-text-title_bold">{driver.label}</p>
-                                    <p class="slds-text-body_small slds-text-color_weak" lwc:if={isV3}>{driver.answer}</p>
-                                </div>
-                                <p class="slds-text-body_small slds-text-align_right">
-                                    <span class="slds-text-title_bold">+{driver.points}</span><span class="slds-text-color_weak" lwc:if={isV3}> of {driver.max}</span>
-                                </p>
-                            </li>
-                        </template>
-                    </ul>
-                </template>
-
-                <!-- v3: what would bring it down most. -->
-                <div class="slds-box slds-box_x-small slds-theme_shade slds-m-top_small" lwc:if={showBestLower}>
-                    <p class="slds-text-title">Biggest reduction</p>
-                    <p class="slds-m-top_xx-small">{bestLower.action}: <span class="slds-text-color_success slds-text-title_bold">{bestLower.newScore} ({bestLower.newBand})</span></p>
-                </div>
-
                 <p class="slds-text-body_small slds-text-color_weak slds-m-top_small" lwc:if={isTraceUnavailable}>Factor details aren't available for this score. Recalculate to try again.</p>
-                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small" lwc:if={isV1}>{freshnessText}</p>
-                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small" lwc:else>{footerText}</p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">{freshnessText}</p>
             </template>
         </div>
 

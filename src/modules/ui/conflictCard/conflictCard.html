@@ -1,0 +1,124 @@
+<template lwc:render-mode="light">
+    <lightning-card icon-name="standard:incident">
+        <div slot="title" class="slds-grid slds-grid_vertical-align-center">
+            <h2 class="slds-card__header-title">Conflicts Detected</h2>
+        </div>
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            variant="border-filled"
+            alternative-text="Refresh conflicts"
+            title="Refresh conflicts"
+            disabled={refreshing}
+            onclick={handleRefresh}>
+        </lightning-button-icon>
+
+        <div class="slds-p-horizontal_medium slds-is-relative">
+            <lightning-spinner lwc:if={refreshing} size="small" alternative-text="Checking for conflicts"></lightning-spinner>
+
+            <!-- No conflicts. -->
+            <template lwc:if={isClear}>
+                <p class="slds-text-heading_large">0</p>
+                <p class="slds-m-top_x-small" role="status">
+                    <lightning-icon icon-name="utility:success" size="x-small" variant="success" alternative-text="" class="slds-m-right_xx-small"></lightning-icon>
+                    <span lwc:if={appliedSlot}>Rescheduled to {windowText}. No conflicts found.</span>
+                    <span lwc:else>No conflicts with the planned schedule.</span>
+                </p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small" lwc:if={appliedSlot}>Planned dates changed, so the risk score needs recalculating.</p>
+            </template>
+
+            <template lwc:if={hasConflicts}>
+                <!-- Count, with the breakdown by type. -->
+                <div class="slds-grid slds-grid_vertical-align-end">
+                    <p class="slds-text-heading_large slds-m-right_medium">{count}</p>
+                    <ul class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small" aria-label="Conflicts by type">
+                        <template for:each={typeCounts} for:item="t">
+                            <li key={t.type} class="slds-m-right_small slds-text-body_small">
+                                <span class="slds-text-title_bold">{t.count}</span> <span class="slds-text-color_weak">{t.label}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <!-- Override status, shown to approvers. -->
+                <div class="slds-scoped-notification slds-media slds-media_center slds-theme_warning slds-m-top_small" role="status" lwc:if={isOverridden}>
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p class="slds-text-title_bold">Proceeding with conflict</p>
+                        <p class="slds-text-body_small">{override.reason}</p>
+                        <p class="slds-text-body_small slds-text-color_weak">Overridden by {override.by}, {override.at}</p>
+                        <lightning-button variant="base" label="Undo override" title="Remove the override" onclick={handleOverrideUndo}></lightning-button>
+                    </div>
+                </div>
+
+                <!-- Each conflict: record, overlap window, shared CI or person, severity. -->
+                <ul class="slds-has-dividers_bottom-space slds-m-top_small">
+                    <template for:each={rows} for:item="c">
+                        <li key={c.id} class="slds-item">
+                            <div class="slds-media slds-media_small">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name={c.icon} size="small" alternative-text={c.typeLabel}></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-start">
+                                        <a href="#" class="slds-truncate slds-m-right_x-small" title={c.record} onclick={handleNoop}>{c.record}</a>
+                                        <span class={c.badgeClass}>{c.severityLabel}</span>
+                                    </div>
+                                    <p class="slds-text-body_small">{c.overlap}</p>
+                                    <p class="slds-text-body_small slds-text-color_weak">{c.detail}</p>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+
+                <!-- Top 3 conflict-free slots, applied in one click. -->
+                <template lwc:if={showSlots}>
+                    <p class="slds-text-title slds-m-top_medium slds-m-bottom_x-small">Suggested slots</p>
+                    <ul class="slds-has-dividers_bottom-space">
+                        <template for:each={slots} for:item="s">
+                            <li key={s.id} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                <div class="slds-m-right_small">
+                                    <p class="slds-text-title_bold">{s.label}</p>
+                                    <p class="slds-text-body_small slds-text-color_weak">{s.why}</p>
+                                </div>
+                                <lightning-button label="Apply" title="Reschedule to this slot" data-id={s.id} onclick={handleApplySlot}></lightning-button>
+                            </li>
+                        </template>
+                    </ul>
+
+                    <!-- Override: change managers only, reason required. -->
+                    <div class="slds-m-top_small" lwc:if={overrideOpen}>
+                        <lightning-textarea
+                            label="Reason for override"
+                            required
+                            placeholder="Why is it safe to proceed with these conflicts?"
+                            value={overrideReason}
+                            message-when-value-missing={overrideError}
+                            onchange={handleReason}>
+                        </lightning-textarea>
+                        <p class="slds-text-color_error slds-text-body_small" role="alert" lwc:if={overrideError}>{overrideError}</p>
+                        <div class="slds-m-top_x-small">
+                            <lightning-button variant="brand" label="Confirm override" onclick={handleOverrideConfirm}></lightning-button>
+                            <lightning-button class="slds-m-left_x-small" label="Cancel" onclick={handleOverrideCancel}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <div slot="footer" class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+            <span class="slds-text-body_small slds-text-color_weak">{checkedAt}</span>
+            <lightning-button
+                lwc:if={showSlots}
+                variant="base"
+                label="Override"
+                title={overrideButtonTitle}
+                disabled={overrideButtonDisabled}
+                onclick={handleOverrideOpen}>
+            </lightning-button>
+        </div>
+    </lightning-card>
+</template>

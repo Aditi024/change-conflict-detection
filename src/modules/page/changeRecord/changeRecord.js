@@ -1,5 +1,6 @@
 import { LightningElement } from 'lwc';
 import 'ui/riskScoreTile';
+import 'ui/conflictCard';
 import 'ui/riskBreakdown';
 import { CHANGE, STAGES, getState, subscribe, getRisk, setScoreState, resetDemo, recalculate } from 'data/changeRisk';
 
@@ -9,12 +10,6 @@ const DEMO_STATES = [
     { value: 'baseline', label: 'Baseline only (no questionnaire)' },
     { value: 'notAssessed', label: 'Not assessed yet' },
     { value: 'traceUnavailable', label: 'Breakdown unavailable' },
-];
-
-const CARD_VERSIONS = [
-    { value: 'v1', label: 'V1', title: 'Risk Score card, minimum: score, level, biggest driver' },
-    { value: 'v2', label: 'V2', title: 'Risk Score card, medium: adds scale and top 3 drivers' },
-    { value: 'v3', label: 'V3', title: 'Risk Score card, full: adds answers and biggest reduction' },
 ];
 
 const CHANGE_FIELDS = { priority: 'High', impact: 'High', urgency: 'Medium', category: 'Database', subCategory: 'Upgrade' };
@@ -60,13 +55,11 @@ export default class ChangeRecord extends LightningElement {
     change = CHANGE;
     stages = STAGES;
     activeTab = 'details';
-    cardVersion = 'v1';
     highlightId = null;
     detailsOpen = true;
     predictionOpen = false;
     liked = false;
     disliked = false;
-    conflictCount = 2;
     approvalColumns = APPROVAL_COLUMNS;
     approvalRows = APPROVAL_ROWS;
     relatedItems = RELATED_ITEMS;
@@ -188,6 +181,11 @@ export default class ChangeRecord extends LightningElement {
         this.highlightId = null;
     }
 
+    handleReschedule() {
+        // New dates change Schedule Lead Time, so the existing score is out of date.
+        setScoreState('stale');
+    }
+
     handleRecalculate() {
         recalculate();
     }
@@ -221,17 +219,6 @@ export default class ChangeRecord extends LightningElement {
     }
 
     /* ---------- demo controls ---------- */
-
-    get cardVersions() {
-        return CARD_VERSIONS.map((v) => {
-            const selected = v.value === this.cardVersion;
-            return { ...v, variant: selected ? 'brand' : 'neutral', pressed: String(selected) };
-        });
-    }
-
-    handleCardVersion(event) {
-        this.cardVersion = event.currentTarget.dataset.value;
-    }
 
     get demoStates() {
         return DEMO_STATES.map((s) => ({ ...s, checked: s.value === this.scoreState }));
