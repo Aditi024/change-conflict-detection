@@ -11,6 +11,9 @@
 }
 
 .c-console__left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
     flex: 0 1 24.75rem;
     min-width: var(--slds-g-sizing-14, 15rem);
     overflow: auto;

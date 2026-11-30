@@ -1,0 +1,7 @@
+/* Custom elements render inline, so SLDS margin utilities don't separate the two cards.
+   Stack them with the same gap the console columns use. */
+ui-risk-agent-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+}
