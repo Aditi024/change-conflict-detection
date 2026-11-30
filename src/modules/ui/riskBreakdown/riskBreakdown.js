@@ -21,6 +21,8 @@ export default class RiskBreakdown extends LightningElement {
     @api conditionFactorIds = [];
     @api requestedFactorIds = [];
     @api showAgentButton = false;
+    /** Row menus (request a change / add a condition) only make sense where the reviewer decides. */
+    @api showRowActions = false;
 
     showAll = false;
     expanded = new Set();
@@ -148,6 +150,10 @@ export default class RiskBreakdown extends LightningElement {
                 })),
             };
         });
+    }
+
+    get spanColumns() {
+        return this.showRowActions ? 4 : 3;
     }
 
     get rowActions() {

@@ -91,7 +91,7 @@
                             <th scope="col"><div class="slds-truncate" title="Factor">Factor</div></th>
                             <th scope="col"><div class="slds-truncate" title="Answer">Answer</div></th>
                             <th scope="col" class="c-col-points"><div class="slds-truncate" title="Points">Points</div></th>
-                            <th scope="col" class="c-col-toggle"><span class="slds-assistive-text">Actions</span></th>
+                            <th scope="col" class="c-col-toggle" lwc:if={showRowActions}><span class="slds-assistive-text">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -125,7 +125,7 @@
                                     <lightning-progress-bar class="slds-m-top_xx-small" value={row.pct} size="x-small" variant="circular" aria-hidden="true"></lightning-progress-bar>
                                     <span class="slds-assistive-text">{row.pointsLabel}</span>
                                 </td>
-                                <td>
+                                <td lwc:if={showRowActions}>
                                     <lightning-button-menu
                                         icon-size="x-small"
                                         menu-alignment="right"
@@ -141,7 +141,7 @@
                             </tr>
                             <tr key={row.drawerKey} id={row.drawerId} class="slds-theme_shade" lwc:if={row.isOpen}>
                                 <td></td>
-                                <td colspan="4" class="slds-cell-wrap">
+                                <td colspan={spanColumns} class="slds-cell-wrap">
                                     <p class="slds-text-title slds-m-bottom_x-small">Answer scale (points after weight)</p>
                                     <ul class="slds-list_horizontal slds-wrap" aria-label="Answer scale">
                                         <template for:each={row.scale} for:item="option">
@@ -157,7 +157,7 @@
                         </template>
                         <tr lwc:if={isBaseline}>
                             <td></td>
-                            <td colspan="4" class="slds-cell-wrap slds-text-color_weak">{unansweredText}</td>
+                            <td colspan={spanColumns} class="slds-cell-wrap slds-text-color_weak">{unansweredText}</td>
                         </tr>
                     </tbody>
                     <tfoot>
@@ -166,7 +166,7 @@
                             <th scope="row" class="slds-text-title_bold">Total</th>
                             <td class="slds-cell-wrap slds-text-color_weak">{totalConversion}</td>
                             <td class="slds-text-title_bold">{totalPoints}</td>
-                            <td></td>
+                            <td lwc:if={showRowActions}></td>
                         </tr>
                     </tfoot>
                 </table>

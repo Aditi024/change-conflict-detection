@@ -1,9 +1,11 @@
 import { LightningElement, api } from 'lwc';
+import 'ui/riskBandBar';
 import { bandBadgeClass } from 'data/changeRisk';
 
 /**
- * S1 · Left-column Risk Score card. Summary only: score, level, distance to the next level and
- * the top driver. "View breakdown" opens the Risk tab.
+ * S1 · Left-column Risk Score card. Score, level on the band scale, distance to the next level,
+ * the top 3 drivers with points, and the biggest single reduction. The footer opens the full
+ * breakdown on the Risk Evaluation tab.
  */
 export default class RiskScoreTile extends LightningElement {
     static renderMode = 'light';
@@ -11,6 +13,50 @@ export default class RiskScoreTile extends LightningElement {
     @api risk;
     @api scoreState = 'current';
     @api calculatedAt = '';
+    /**
+     * How much the card shows before the reviewer opens the full breakdown.
+     * v1 minimum: score, level, the single biggest driver, freshness.
+     * v2 medium: adds the band scale, distance to the next level and the top 3 drivers by points.
+     * v3 full: adds each driver's answer and max points, the biggest reduction, and the formula help.
+     */
+    @api variant = 'v3';
+
+    get isV1() {
+        return this.variant === 'v1';
+    }
+
+    get isV3() {
+        return this.variant !== 'v1' && this.variant !== 'v2';
+    }
+
+    get showFormulaHelp() {
+        return !this.isV1;
+    }
+
+    get showBandBar() {
+        return !this.isV1;
+    }
+
+    get showDriverList() {
+        return this.showDrivers && !this.isV1;
+    }
+
+    get showMainDriver() {
+        return this.showDrivers && this.isV1;
+    }
+
+    get mainDriver() {
+        return this.topDrivers[0] ?? null;
+    }
+
+    get showBestLower() {
+        return this.showDrivers && this.isV3 && Boolean(this.bestLower);
+    }
+
+    get freshnessText() {
+        if (this.isBaseline) return `Baseline · questionnaire not completed`;
+        return `Calculated ${this.calculatedAt}`;
+    }
 
     get isCurrent() {
         return this.scoreState === 'current';
@@ -40,8 +86,20 @@ export default class RiskScoreTile extends LightningElement {
         return !this.isNotAssessed && !this.isRecalculating;
     }
 
-    get showDriver() {
-        return (this.isCurrent || this.isBaseline || this.isStale) && Boolean(this.risk?.top);
+    get showDrivers() {
+        return (this.isCurrent || this.isBaseline || this.isStale) && Boolean(this.risk?.factors?.length);
+    }
+
+    get topDrivers() {
+        return (this.risk?.factors ?? []).slice(0, 3).map((f) => ({ id: f.id, label: f.label, answer: f.answer, points: f.points, max: f.max }));
+    }
+
+    get bestLower() {
+        return this.risk?.lowers?.[0] ?? null;
+    }
+
+    get formulaHelp() {
+        return 'Points from 5 change fields and the 10-question risk questionnaire, converted to 0–100. Low 1–25, Medium 26–50, High 51–75, Critical 76–100.';
     }
 
     get bandLabel() {
@@ -66,11 +124,6 @@ export default class RiskScoreTile extends LightningElement {
             return `${r.toPrev} ${r.toPrev === 1 ? 'pt' : 'pts'} above ${r.prevBand}`;
         }
         return '';
-    }
-
-    get driverText() {
-        const top = this.risk?.top;
-        return top ? `${top.label}: ${top.answer}` : '';
     }
 
     get deltaText() {

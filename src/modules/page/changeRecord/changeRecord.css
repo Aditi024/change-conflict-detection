@@ -27,10 +27,23 @@
 }
 
 .c-console__right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-3, 0.75rem);
     flex: 0 1 25rem;
     min-width: var(--slds-g-sizing-14, 15rem);
     min-height: 0;
     overflow: auto;
+}
+
+/* Let the header actions wrap under the title in a narrow centre column instead of
+   squeezing the record name to nothing. */
+.c-record-header__row {
+    row-gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-record-header__title {
+    min-width: var(--slds-g-sizing-14, 15rem);
 }
 
 /* Demo-only control for switching score states; pinned bottom-left out of the layout. */
