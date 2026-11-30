@@ -137,7 +137,51 @@
                     </lightning-tab>
 
                     <lightning-tab label="Related" value="related" onactive={handleTab}>
-                        <ul class="slds-has-dividers_bottom-space">
+                        <lightning-card title="Affected CIs (1)" icon-name="standard:asset_object" variant="narrow">
+                            <lightning-datatable key-field="id" data={affectedRows} columns={affectedColumns} hide-checkbox-column></lightning-datatable>
+                        </lightning-card>
+
+                        <lightning-card title="Impacted CIs (0)" icon-name="standard:asset_object" variant="narrow" class="slds-m-top_small"></lightning-card>
+
+                        <lightning-card title={conflictTitle} icon-name="standard:incident" class="slds-m-top_small">
+                            <p class="slds-text-body_small slds-text-color_weak slds-p-horizontal_medium slds-p-bottom_x-small">{conflictSummary}</p>
+                            <div class="slds-p-horizontal_medium slds-p-bottom_x-small">
+                                <lightning-button-group>
+                                    <lightning-button label="Mark Ignored" title="Mark selected conflicts as ignored" disabled={noSelection} onclick={handleMarkIgnored}></lightning-button>
+                                    <lightning-button
+                                        label="Reschedule Change Request"
+                                        title="Show recommended times"
+                                        icon-name={rescheduleIcon}
+                                        disabled={noOpenConflicts}
+                                        aria-expanded={rescheduleOpen}
+                                        onclick={handleRescheduleToggle}>
+                                    </lightning-button>
+                                </lightning-button-group>
+                            </div>
+                            <lightning-datatable
+                                key-field="id"
+                                data={conflictRows}
+                                columns={conflictColumns}
+                                selected-rows={selectedConflictIds}
+                                onrowselection={handleConflictSelect}>
+                            </lightning-datatable>
+                            <div class="slds-p-around_medium" lwc:if={rescheduleOpen}>
+                                <p class="slds-text-title slds-m-bottom_x-small">Recommended times</p>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={slots} for:item="s">
+                                        <li key={s.id} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div class="slds-m-right_small">
+                                                <p class="slds-text-title_bold">{s.label}</p>
+                                                <p class="slds-text-body_small slds-text-color_weak">{s.why}</p>
+                                            </div>
+                                            <lightning-button variant="brand" label="Apply" title="Reschedule to this slot" data-id={s.id} onclick={handleApplySlot}></lightning-button>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </lightning-card>
+
+                        <ul class="slds-has-dividers_bottom-space slds-m-top_small">
                             <template for:each={relatedItems} for:item="item">
                                 <li key={item.id} class="slds-item">
                                     <div class="slds-media slds-media_small slds-media_center">

@@ -21,8 +21,7 @@
                 <p class="slds-text-heading_large">0</p>
                 <p class="slds-m-top_x-small" role="status">
                     <lightning-icon icon-name="utility:success" size="x-small" variant="success" alternative-text="" class="slds-m-right_xx-small"></lightning-icon>
-                    <span lwc:if={appliedSlot}>Rescheduled to {windowText}. No conflicts found.</span>
-                    <span lwc:else>No conflicts with the planned schedule.</span>
+                    <span>{clearText}</span>
                 </p>
                 <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small" lwc:if={appliedSlot}>Planned dates changed, so the risk score needs recalculating.</p>
             </template>
@@ -63,10 +62,11 @@
                                 </div>
                                 <div class="slds-media__body">
                                     <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-start">
-                                        <a href="#" class="slds-truncate slds-m-right_x-small" title={c.record} onclick={handleNoop}>{c.record}</a>
+                                        <a href="#" class="slds-truncate slds-m-right_x-small" title={c.name} onclick={handleNoop}>{c.name}</a>
                                         <span class={c.badgeClass}>{c.severityLabel}</span>
                                     </div>
-                                    <p class="slds-text-body_small">{c.overlap}</p>
+                                    <p class="slds-text-body_small">{c.typeLabel}: {c.source}</p>
+                                    <p class="slds-text-body_small slds-text-color_weak">Overlap {c.overlap}</p>
                                     <p class="slds-text-body_small slds-text-color_weak">{c.detail}</p>
                                 </div>
                             </div>
@@ -116,7 +116,7 @@
                 variant="base"
                 label="Override"
                 title={overrideButtonTitle}
-                disabled={overrideButtonDisabled}
+                disabled={overrideDisabled}
                 onclick={handleOverrideOpen}>
             </lightning-button>
         </div>

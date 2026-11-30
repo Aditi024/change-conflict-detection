@@ -1,50 +1,13 @@
 import { LightningElement, api } from 'lwc';
+import { getState, subscribe, openConflicts, typeLabel, SLOTS, applySlot, setOverride, recheck } from 'data/changeConflicts';
 
-const TYPE_META = {
-    ci: { label: 'CI', icon: 'standard:asset_object' },
-    event: { label: 'Event', icon: 'standard:event' },
-    resource: { label: 'Resource', icon: 'standard:user' },
-};
-
+const TYPE_ICON = { ci: 'standard:asset_object', event: 'standard:event', resource: 'standard:user' };
 const SEVERITY_BADGE = { hard: 'slds-theme_error', soft: 'slds-theme_warning' };
 
-const INITIAL_CONFLICTS = [
-    {
-        id: 'c1',
-        type: 'event',
-        severity: 'hard',
-        record: 'Holiday freeze: Year-end payments',
-        overlap: 'Dec 11, 2:00 PM – 5:00 PM',
-        detail: 'Production changes to Card Payments are blocked during this period.',
-    },
-    {
-        id: 'c2',
-        type: 'ci',
-        severity: 'soft',
-        record: 'CHG-00001490',
-        overlap: 'Dec 11, 4:00 PM – 5:00 PM',
-        detail: 'Same CI: PAYDB-PRD-01.',
-    },
-    {
-        id: 'c3',
-        type: 'resource',
-        severity: 'soft',
-        record: 'CHG-00001477',
-        overlap: 'Dec 11, 2:00 PM – 3:00 PM',
-        detail: 'Priya Nair is already scheduled on this change.',
-    },
-];
-
-const SLOTS = [
-    { id: 's1', label: 'Dec 12, 9:00 AM – 12:00 PM', why: 'No freeze period, no change on PAYDB-PRD-01, and Priya Nair is free.' },
-    { id: 's2', label: 'Dec 13, 1:00 PM – 4:00 PM', why: 'Outside business hours for Card Payments, and no other change on PAYDB-PRD-01.' },
-    { id: 's3', label: 'Dec 16, 2:00 PM – 5:00 PM', why: 'Same time of day as planned. The freeze ends Dec 14.' },
-];
-
 /**
- * Conflicts Detected card (change conflict detection epic). Counts by type, each conflict with its
- * overlap window and severity, the top 3 conflict-free slots (one click to apply), and a
- * role-gated override that needs a reason.
+ * Conflicts Detected card. Lists exactly which conflicts apply (record, overlap window, shared CI
+ * or person, severity), recommends the top 3 conflict-free times with why each is free, and lets a
+ * change manager override with a reason.
  */
 export default class ConflictCard extends LightningElement {
     static renderMode = 'light';
@@ -52,51 +15,67 @@ export default class ConflictCard extends LightningElement {
     @api change = {};
     @api overrideAllowed = false;
 
-    conflicts = INITIAL_CONFLICTS;
-    appliedSlot = null;
+    store = getState();
     overrideOpen = false;
     overrideReason = '';
     overrideError = '';
-    override = null;
     refreshing = false;
-    checkedAt = 'Checked 10:42 AM today';
+    _unsubscribe;
     _timer;
 
+    connectedCallback() {
+        this._unsubscribe = subscribe((next) => {
+            this.store = next;
+        });
+    }
+
     disconnectedCallback() {
+        this._unsubscribe?.();
         clearTimeout(this._timer);
     }
 
-    /* ---------- derived ---------- */
+    get open() {
+        return openConflicts(this.store);
+    }
 
     get isClear() {
-        return this.conflicts.length === 0;
+        return this.open.length === 0;
     }
 
     get hasConflicts() {
         return !this.isClear;
     }
 
-    get isOverridden() {
-        return Boolean(this.override);
-    }
-
     get count() {
-        return this.conflicts.length;
+        return this.open.length;
     }
 
-    get typeCounts() {
-        return Object.keys(TYPE_META).map((type) => ({
-            type,
-            label: TYPE_META[type].label,
-            count: this.conflicts.filter((c) => c.type === type).length,
-        }));
+    get appliedSlot() {
+        return this.store.appliedSlot;
+    }
+
+    get override() {
+        return this.store.override;
+    }
+
+    get isOverridden() {
+        return Boolean(this.store.override);
+    }
+
+    get checkedAt() {
+        return this.store.checkedAt;
+    }
+
+    get clearText() {
+        const slot = this.store.appliedSlot;
+        return slot ? `Rescheduled to ${slot.label}. No conflicts found.` : 'No open conflicts with the planned schedule.';
     }
 
     get rows() {
-        return this.conflicts.map((c) => ({
+        return this.open.map((c) => ({
             ...c,
-            icon: TYPE_META[c.type].icon,
-            typeLabel: TYPE_META[c.type].label,
+            icon: TYPE_ICON[c.type],
+            typeLabel: typeLabel(c.type),
             severityLabel: c.severity === 'hard' ? 'Hard' : 'Soft',
             badgeClass: `slds-badge ${SEVERITY_BADGE[c.severity]}`,
         }));
@@ -110,37 +89,27 @@ export default class ConflictCard extends LightningElement {
         return this.hasConflicts && !this.isOverridden;
     }
 
-    get windowText() {
-        return this.appliedSlot ? this.appliedSlot.label : `${this.change.plannedStart} – ${this.change.plannedEnd?.split(', ').pop()}`;
-    }
-
-    get overrideButtonDisabled() {
-        return !this.overrideAllowed;
-    }
-
     get overrideButtonTitle() {
         return this.overrideAllowed ? 'Proceed despite the conflicts' : 'Only a change manager can override conflicts';
     }
 
-    /* ---------- actions ---------- */
+    get overrideDisabled() {
+        return !this.overrideAllowed;
+    }
 
     handleRefresh() {
         this.refreshing = true;
         this._timer = setTimeout(() => {
             this.refreshing = false;
-            this.checkedAt = 'Checked just now';
+            recheck();
         }, 700);
     }
 
     handleApplySlot(event) {
-        const slot = SLOTS.find((s) => s.id === event.currentTarget.dataset.id);
+        const slot = applySlot(event.currentTarget.dataset.id);
         if (!slot) return;
-        this.appliedSlot = slot;
-        this.conflicts = [];
         this.overrideOpen = false;
-        this.override = null;
-        this.checkedAt = 'Checked just now';
-        // Rescheduling changes Schedule Lead Time, so the risk score must be recalculated.
+        // New dates change Schedule Lead Time, so the existing risk score is out of date.
         this.dispatchEvent(new CustomEvent('reschedule', { detail: { slot } }));
     }
 
@@ -166,14 +135,13 @@ export default class ConflictCard extends LightningElement {
             this.overrideError = 'Enter a reason to override.';
             return;
         }
-        this.override = { reason, by: this.change.owner, at: 'just now' };
+        setOverride({ reason, by: this.change.owner, at: 'just now' });
         this.overrideOpen = false;
         this.overrideReason = '';
-        this.dispatchEvent(new CustomEvent('override', { detail: { reason } }));
     }
 
     handleOverrideUndo() {
-        this.override = null;
+        setOverride(null);
     }
 
     handleNoop(event) {

@@ -1,6 +1,7 @@
 import { LightningElement } from 'lwc';
 import 'ui/riskScoreTile';
 import 'ui/conflictCard';
+import { getState as getConflictState, subscribe as subscribeConflicts, typeLabel, markIgnored, applySlot, resetConflicts, SLOTS, openConflicts } from 'data/changeConflicts';
 import 'ui/riskBreakdown';
 import { CHANGE, STAGES, getState, subscribe, getRisk, setScoreState, resetDemo, recalculate } from 'data/changeRisk';
 
@@ -10,6 +11,22 @@ const DEMO_STATES = [
     { value: 'baseline', label: 'Baseline only (no questionnaire)' },
     { value: 'notAssessed', label: 'Not assessed yet' },
     { value: 'traceUnavailable', label: 'Breakdown unavailable' },
+];
+
+const AFFECTED_COLUMNS = [
+    { label: 'Name', fieldName: 'url', type: 'url', typeAttributes: { label: { fieldName: 'name' }, target: '_self' } },
+    { label: 'Class', fieldName: 'ciClass' },
+    { label: 'Business Criticality', fieldName: 'criticality' },
+    { label: 'Owner', fieldName: 'owner' },
+];
+const AFFECTED_ROWS = [{ id: 'ci1', name: 'PAYDB-PRD-01', url: '#', ciClass: 'Database Cluster', criticality: 'High', owner: 'Priya Nair' }];
+
+const CONFLICT_COLUMNS = [
+    { label: 'Name', fieldName: 'url', type: 'url', typeAttributes: { label: { fieldName: 'name' }, target: '_self' } },
+    { label: 'Status', fieldName: 'status', sortable: false },
+    { label: 'Type', fieldName: 'typeLabel' },
+    { label: 'Conflict Source', fieldName: 'source' },
+    { label: 'Overlap', fieldName: 'overlap' },
 ];
 
 const CHANGE_FIELDS = { priority: 'High', impact: 'High', urgency: 'Medium', category: 'Database', subCategory: 'Upgrade' };
@@ -35,7 +52,7 @@ const APPROVAL_ROWS = [
 ];
 
 const RELATED_ITEMS = [
-    { id: 'r1', icon: 'standard:incident', label: 'Incidents (3)' },
+    
     { id: 'r2', icon: 'standard:change_request', label: 'Similar Change Requests (2)' },
     { id: 'r3', icon: 'standard:task', label: 'Change Tasks (4)' },
     { id: 'r4', icon: 'standard:approval', label: 'Approval Work Items (2)' },
@@ -54,7 +71,7 @@ export default class ChangeRecord extends LightningElement {
 
     change = CHANGE;
     stages = STAGES;
-    activeTab = 'details';
+    activeTab = 'related';
     highlightId = null;
     detailsOpen = true;
     predictionOpen = false;
@@ -65,16 +82,27 @@ export default class ChangeRecord extends LightningElement {
     relatedItems = RELATED_ITEMS;
     prediction = PREDICTION;
     store = getState();
+    conflictStore = getConflictState();
+    affectedColumns = AFFECTED_COLUMNS;
+    affectedRows = AFFECTED_ROWS;
+    conflictColumns = CONFLICT_COLUMNS;
+    selectedConflictIds = [];
+    rescheduleOpen = false;
     _unsubscribe;
+    _unsubscribeConflicts;
 
     connectedCallback() {
         this._unsubscribe = subscribe((next) => {
             this.store = next;
         });
+        this._unsubscribeConflicts = subscribeConflicts((next) => {
+            this.conflictStore = next;
+        });
     }
 
     disconnectedCallback() {
         this._unsubscribe?.();
+        this._unsubscribeConflicts?.();
     }
 
     /* ---------- derived ---------- */
@@ -147,6 +175,65 @@ export default class ChangeRecord extends LightningElement {
             { key: 'lena', icon: 'standard:approval', title: 'Lena Hoffmann approved AWI-000000137', meta: '10:58 AM today' },
         ];
         return items.reverse();
+    }
+
+    /* ---------- related: conflicts ---------- */
+
+    get conflictRows() {
+        return this.conflictStore.conflicts.map((c) => ({ ...c, url: '#', typeLabel: typeLabel(c.type) }));
+    }
+
+    get conflictTitle() {
+        return `Change Request Conflicts (${this.conflictStore.conflicts.length})`;
+    }
+
+    get openConflictCount() {
+        return openConflicts(this.conflictStore).length;
+    }
+
+    get hasOpenConflicts() {
+        return this.openConflictCount > 0;
+    }
+
+    get conflictSummary() {
+        const n = this.openConflictCount;
+        return `${n} open · Updated ${this.conflictStore.checkedAt.replace('Checked ', '').toLowerCase()}`;
+    }
+
+    get noOpenConflicts() {
+        return !this.hasOpenConflicts;
+    }
+
+    get noSelection() {
+        return this.selectedConflictIds.length === 0;
+    }
+
+    get slots() {
+        return SLOTS;
+    }
+
+    get rescheduleIcon() {
+        return this.rescheduleOpen ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    handleConflictSelect(event) {
+        this.selectedConflictIds = event.detail.selectedRows.map((r) => r.id);
+    }
+
+    handleMarkIgnored() {
+        markIgnored(this.selectedConflictIds);
+        this.selectedConflictIds = [];
+    }
+
+    handleRescheduleToggle() {
+        this.rescheduleOpen = !this.rescheduleOpen;
+    }
+
+    handleApplySlot(event) {
+        if (applySlot(event.currentTarget.dataset.id)) {
+            this.rescheduleOpen = false;
+            this.handleReschedule();
+        }
     }
 
     /* ---------- left column ---------- */
@@ -228,7 +315,9 @@ export default class ChangeRecord extends LightningElement {
         const value = event.detail.value;
         if (value === 'reset') {
             resetDemo();
-            this.activeTab = 'details';
+            resetConflicts();
+            this.selectedConflictIds = [];
+            this.activeTab = 'related';
             this.highlightId = null;
             return;
         }
